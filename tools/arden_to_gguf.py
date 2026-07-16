@@ -8,12 +8,28 @@ Convierte un checkpoint PyTorch de Arden (arquitectura GPT-2-like) a formato
 GGUF para uso con llama.cpp / Ollama.
 
 Uso:
-    python3 arden_to_gguf.py \
-        --checkpoint /opt/arden/checkpoints/step_00240000_final.pt \
-        --tokenizer /opt/arden/data/vocab/tokenizer.json \
-        --tokenizer-meta /opt/arden/data/vocab/tokenizer_meta.json \
-        --outfile /opt/arden/gguf/arden-0.2b-f16.gguf \
-        --ftype f16
+    python3 /opt/arden/tools/arden_to_gguf.py \
+    --checkpoint /opt/arden/checkpoints/best_model.pt \
+    --tokenizer /opt/arden/data/vocab/tokenizer.json \
+    --tokenizer-meta /opt/arden/data/vocab/tokenizer_meta.json \
+    --outfile /opt/arden/gguf/arden-280m-f16.gguf \
+    --ftype f16
+Test output gguf_dump.py: 
+cd /opt/llama.cpp 
+./build/bin/llama-completion     
+-m /opt/arden/gguf/arden-280m-f16.gguf     
+-p "WHO CREATED ARDEN"     
+-n 50 --temp 0.7
+
+Test on line de comandos con llama.cpp:
+cd /opt/llama.cpp
+./build/bin/llama-cli -m /opt/arden/gguf/arden-280m-f16.gguf \
+    -p "Once upon a time, in a small village," \
+    -n 50 --temp 0.7 -no-cnv
+CREATE OLLAMA MODEL    
+ollama create ARDEN1.0 -f /opt/arden/ollama/Modelfile
+ollama run ARDEN1.0  "Once upon a time, in a small village,"
+
 """
 
 import argparse
@@ -31,12 +47,12 @@ import gguf
 # =============================================================================
 ARDEN_CONFIG = {
     "vocab_size": 32_000,
-    "d_model": 768,
-    "n_heads": 12,
-    "n_layers": 22,
-    "d_ff": 3_072,
+    "d_model": 896,
+    "n_heads": 14,
+    "n_layers": 26,
+    "d_ff": 3_584,
     "d_head": 64,
-    "max_seq_len": 256,
+    "max_seq_len": 512,
     "norm_eps": 1e-6,
 }
 

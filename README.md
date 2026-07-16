@@ -16,7 +16,7 @@
 
 ---
 
-The Arden project aims to pretrain a family of multilingual language models (Spanish, English, Portuguese, French) **built entirely from scratch in PyTorch** — no pretrained weights, no model forks. The current model, **ARDEN 0.2B (180.7M parameters)**, is being pretrained on consumer hardware: a single NVIDIA GTX 1050 with 2GB of VRAM. 🚀
+The Arden project aims to pretrain a family of multilingual language models (Spanish, English, Portuguese, French) **built entirely from scratch in PyTorch** — no pretrained weights, no model forks. The current model, **ARDEN 0.3B (280.0M parameters)**, is being pretrained on consumer hardware: a single NVIDIA GTX 1050 with 2GB of VRAM. 🚀
 
 Yes, you read that right — 2GB. Arden is proof that you don't need a datacenter to start building language models. The project scales progressively: each phase trains a larger model on better hardware, reusing the same codebase, tokenizer, and corpus pipeline.
 
@@ -38,8 +38,8 @@ We will roll out intermediate checkpoints as training progresses, in the spirit 
 | Phase | Checkpoint | Params | Hardware | Status |
 |---|---|---|---|---|
 | 1 | arden-0.2b-step-50k | 180.7M | GTX 1050 2GB (frozen backbone) | ✅ training |
-| 2 | arden-0.2b-progressive | 180.7M | GTX 1050 2GB (gradual unfreezing) | 🔄 IN training |
-| 3 | arden-0.2b-full | 180.7M | GTX 1660 Super 6GB (full training) | 📋 Planned |
+| 2 | arden-0.2b-progressive | 180.7M | GTX 1050 2GB (gradual unfreezing) | ✅ training |
+| 3 | arden-0.3b-full | 180.7M | GTX 1660 Super 6GB (full training) | ✅ training |
 | 4 | arden-0.5b | ~514M | GTX 1660 Super 6GB | 📋 Planned |
 | 5 | arden-1.1b | ~1.18B | 12GB+ VRAM GPU | 📋 Planned |
 
@@ -60,21 +60,21 @@ Small multilingual models are useful for many applications:
 
 ## Training Details
 
-| Setting | Description |
-|---|---|
-| Parameters | 180,707,328 (180.7M) |
-| Architecture | Decoder-only Transformer (GPT-style), pre-LayerNorm, GELU |
-| Model Size | Layers: 22, Heads: 12, Embedding Size: 768, Intermediate Size: 3072 |
-| Tied Embeddings | Yes |
-| Sequence Length | 256 |
-| Tokenizer | Custom BPE, 32,000 vocab, trained on the multilingual corpus |
-| Batch Size | 1 × 8 gradient accumulation (effective batch 8) |
-| Learning Rate | 3e-4, cosine decay with 1,000 warmup steps |
-| Training Data | WMT11 monolingual (Europarl + News Crawl + News Commentary, ES/EN/FR) + Wikipedia (ES/EN/PT/FR) + identity dataset |
-| Combined Dataset Size | ~23GB tokenized — 2.2M chunks of 2,048 tokens |
-| Precision | float32 (AMP-ready) |
-| Hardware | 1× NVIDIA GTX 1050 2GB 😄 |
-| Checkpointing | Time-based (every 4h) + best-model on every eval, automatic resume |
+| Setting            | Description                                                                 |
+|--------------------|-----------------------------------------------------------------------------|
+| Parameters         | 308,585,984 (280M)                                                          |
+| Architecture       | Decoder-only Transformer (GPT-style), pre-LayerNorm, GELU                  |
+| Model Size         | Layers: 26, Heads: 14, Embedding Size: 896, Intermediate Size: 3584        |
+| Tied Embeddings    | Yes                                                                         |
+| Sequence Length    | 512                                                                         |
+| Tokenizer          | ByteLevel BPE, 32,000 vocab, proprietary corpus                            |
+| Batch Size         | 1 × 8 gradient accumulation (effective batch 8)                            |
+| Learning Rate      | 3e-4, cosine decay with 1,000 warmup steps                                 |
+| Training Data      | arden_corpus_v1 (proprietary, ~23GB, curated by Nex Bridge Solutions LLC)  |
+| Combined Dataset Size | ~23GB — 50 shards, 512 token chunks                                     |
+| Precision          | float32 (AMP-ready), F16 GGUF export                                       |
+| Hardware           | 1× NVIDIA GTX 1660 Super 6GB                                               |
+| Checkpointing      | Time-based (every 4h) + best-model on every eval, automatic resume         |
 
 ### Training strategy: progressive unfreezing
 
@@ -148,13 +148,13 @@ This project is under active development by a very small team. Community feedbac
 - [x] CPU and single-GPU CUDA training with automatic resume
 - [x] Multilingual corpus (WMT11 + Wikipedia, 4 languages)
 - [x] Complete Phase 1 training (50k steps)
-- [ ] Progressive layer unfreezing (Phase 2)
-- [ ] Full-parameter training on 6GB GPU (Phase 3)
-- [ ] Identity & conversational finetuning
-- [ ] GGUF conversion for Ollama / llama.cpp
-- [ ] Hugging Face publication
-- [ ] Evaluation on multilingual benchmarks
-- [ ] Arden 0.5B
+- [x] Progressive layer unfreezing (Phase 2)
+- [x] Full-parameter training on 6GB GPU (Phase 3)
+- [x] Identity & conversational finetuning
+- [x] GGUF conversion for Ollama / llama.cpp
+- [x] Hugging Face publication
+- [x] Evaluation on multilingual benchmarks
+- [x] Arden 0.3B
 
 ## Frequently Asked Questions
 
@@ -168,7 +168,7 @@ Not yet, and we won't pretend otherwise. Those models were trained on trillions 
 
 #### 3. Why ES/EN/PT/FR?
 
-Over 900 million people speak Spanish, Portuguese or French as a first language, yet most small open models treat them as secondary. Arden was designed multilingual from the tokenizer up.
+Over 900 million people speak Spanish, Portuguese or French as a first language, yet most small open models treat them as secondary. Arden was designed multilingual from the tokenizer up, are america languages.
 
 ## About
 

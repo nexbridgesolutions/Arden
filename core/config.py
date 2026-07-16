@@ -25,24 +25,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # /opt/arden
 @dataclass
 class ModelConfig:
     """
-    Transformer ~180M parameters — decoder-only, general purpose.
-    ARDEN 0.2 — optimized for GTX 1050 2GB VRAM.
+    Transformer ~280M parameters — decoder-only, general purpose.
+    ARDEN 2.0 — optimized for GTX 1660 Super 6GB VRAM.
 
-    Parameter estimate (tie_embeddings=True):
-      Token embedding : 32_000 x 768   =  24.6 M
-      Pos  embedding  :    256 x 768   =   0.2 M
-      22 x layers     :  22 x 7.08 M   = 155.9 M
-      LM head         :  tied          =   0.0 M
-      ─────────────────────────────────────────
-      Total approx.                    = 180.7 M
+    Parameter estimate (tie_embeddings=True, verificado con conteo real):
+      Token embedding : 32_000 x 896   =   28.7 M
+      Pos  embedding  :    512 x 896   =    0.5 M
+      26 x layers     :  26 x 9.65 M   =  250.9 M
+      LM head         :  tied          =    0.0 M
+      -----------------------------------------------
+      Total real (model.num_parameters())  = 279.9 M
     """
     vocab_size : int   = 32_000
-    d_model    : int   = 768
-    n_heads    : int   = 12
-    n_layers   : int   = 22
-    d_ff       : int   = 3_072
+    d_model    : int   = 896
+    n_heads    : int   = 14
+    n_layers   : int   = 26
+    d_ff       : int   = 3_584
     d_head     : int   = 64
-    max_seq_len: int   = 256
+    max_seq_len: int   = 512
 
     dropout          : float = 0.10
     attention_dropout: float = 0.10
@@ -70,13 +70,13 @@ class TrainingConfig:
     Training hyperparameters.
     Optimized for CPU-only — scales automatically if CUDA is available.
     """
-    batch_size                : int   = 1
-    gradient_accumulation_steps: int  = 8
+    batch_size                : int   = 2
+    gradient_accumulation_steps: int  = 4
     learning_rate             : float = 3e-4
     min_learning_rate         : float = 3e-5
     warmup_steps              : int   = 1_000
     lr_decay_type             : str   = "cosine"
-    max_steps                 : int   = 240_000
+    max_steps                 : int   = 2_325_034 
     max_epochs                : Optional[int] = None
     optimizer_type            : str   = "adamw"
     weight_decay              : float = 0.01
@@ -89,7 +89,7 @@ class TrainingConfig:
     checkpoint_interval       : int   = 500
     keep_last_n_checkpoints   : int   = 3
     use_amp                   : bool  = False
-    dtype                     : str   = "float16"
+    dtype                     : str   = "float32"
     seed                      : int   = 42
     num_threads               : int   = 4
     num_interop_threads       : int   = 2
@@ -100,9 +100,9 @@ class TrainingConfig:
 
 @dataclass
 class DataConfig:
-    """Dataset paths and preprocessing for general ES/EN corpus."""
+    """Dataset paths and preprocessing for general corpus"""
 
-    data_dir      : Path = BASE_DIR / "data" / "raw"
+    data_dir      : Path = BASE_DIR / "data" / "arden_corpus_v1"
     processed_dir : Path = BASE_DIR / "data" / "processed"
     vocab_dir     : Path = BASE_DIR / "data" / "vocab"
     cache_dir     : Path = BASE_DIR / "data" / "cache"
@@ -115,10 +115,7 @@ class DataConfig:
     min_length : int = 10
 
     sources: List[str] = field(default_factory=lambda: [
-        "wikipedia_es",
-        "wikipedia_en",
-        "books_open",
-        "openwebtext",
+        "arden_corpus_v1",
     ])
 
     vocab_size  : int = 32_000
@@ -189,9 +186,9 @@ class ArdenConfig:
     ARDEN 1.0 — Master configuration.
     Single entry point for all modules.
     """
-    version    : str = "0.9.0"
+    version    : str = "1.0.0"
     model_name : str = "ARDEN"
-    description: str = "General Purpose 0.2B-parameters"
+    description: str = "General Purpose 0.3B-parameters"
     copyright  : str = "Copyright 2026 Nex Bridge Solutions LLC"
     license    : str = "Arden Community License v1.0"
     author     : str = "David Ernesto Arriaga Pineda"

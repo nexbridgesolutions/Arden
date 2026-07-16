@@ -1,11 +1,20 @@
 """
-ARDEN 1.0 — Bilingual BPE Tokenizer ES/EN
+ARDEN 1.5 — Bilingual BPE Tokenizer ES/EN/PT/FR (ByteLevel)
 Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
 SPDX-License-Identifier: Arden Community License v1.0
 
-General purpose tokenizer for Spanish and English.
-Built on HuggingFace tokenizers library.
-Languages: Spanish, English, Portuguese, French.
+Version modificada de core/tokenizer.py (Arden v1) para ser compatible
+con exportacion GGUF/Ollama (arquitectura gpt2 en llama.cpp).
+
+UNICO CAMBIO DE FONDO respecto al original: pre_tokenizer Whitespace ->
+ByteLevel, y se agrega un decoder ByteLevel explicito (v1 no tenia
+ninguno). Esto preserva la informacion de espacios dentro de los propios
+tokens (prefijo Ġ), que es lo que el detokenizer en C++ de llama.cpp
+espera para reconstruir texto correctamente.
+
+Todo el resto de la interfaz publica (metodos, firmas, IDs especiales,
+save/load) permanece IDENTICO al original, para no romper codigo que
+ya depende de ArdenTokenizer (ej. ArdenPreprocessor).
 
 Special tokens:
   <PAD> <UNK> <BOS> <EOS> <MASK>
@@ -21,7 +30,8 @@ from typing import Dict, List, Optional, Sequence, Union
 from tokenizers import Tokenizer
 from tokenizers.models import BPE
 from tokenizers.normalizers import NFKC, Sequence as NormSequence
-from tokenizers.pre_tokenizers import Whitespace
+from tokenizers.pre_tokenizers import ByteLevel
+from tokenizers.decoders import ByteLevel as ByteLevelDecoder
 from tokenizers.trainers import BpeTrainer
 from tokenizers.processors import TemplateProcessing
 
@@ -32,7 +42,7 @@ from tokenizers.processors import TemplateProcessing
 
 SPECIAL_TOKENS: List[str] = [
     "<PAD>",        # 0 — padding
-    "<UNK>",        # 1 — unknown
+    "<UNK>",        # 1 — unknown (en la practica casi nunca se usa con ByteLevel)
     "<BOS>",        # 2 — beginning of sequence
     "<EOS>",        # 3 — end of sequence
     "<MASK>",       # 4 — masked token (MLM future use)
@@ -48,7 +58,8 @@ SPECIAL_TOKENS: List[str] = [
 
 class ArdenTokenizer:
     """
-    BPE tokenizer optimized for bilingual ES/EN general purpose text.
+    BPE tokenizer ByteLevel para texto general multilingue.
+    Compatible nativamente con llama.cpp/Ollama (arquitectura gpt2).
 
     Training:
         tok = ArdenTokenizer(vocab_size=32_000)
@@ -79,7 +90,15 @@ class ArdenTokenizer:
     def _build_tokenizer(self) -> Tokenizer:
         tok = Tokenizer(BPE(unk_token="<UNK>"))
         tok.normalizer   = NormSequence([NFKC()])
-        tok.pre_tokenizer = Whitespace()
+        # CAMBIO vs v1 (era Whitespace): ByteLevel preserva el espacio
+        # como parte del byte-stream, codificado dentro del token
+        # siguiente via prefijo "Ġ". add_prefix_space=False porque
+        # <BOS>/<EOS> ya se manejan via post_processor.
+        tok.pre_tokenizer = ByteLevel(add_prefix_space=False)
+        # CAMBIO vs v1 (no existia ningun decoder, quedaba null):
+        # este decoder es el que reconstruye el texto exacto a partir
+        # de los tokens, incluido el prefijo Ġ -> espacio real.
+        tok.decoder = ByteLevelDecoder()
         tok.post_processor = TemplateProcessing(
             single="<BOS> $A <EOS>",
             special_tokens=[("<BOS>", 2), ("<EOS>", 3)],
@@ -96,7 +115,6 @@ class ArdenTokenizer:
         """
         Train BPE from plain text files.
         Each file: one sentence per line or raw text.
-        Mix ES and EN files for bilingual vocabulary.
         """
         self._tokenizer = self._build_tokenizer()
 
@@ -105,16 +123,11 @@ class ArdenTokenizer:
             min_frequency  = min_frequency,
             special_tokens = SPECIAL_TOKENS,
             show_progress  = show_progress,
-            initial_alphabet = list(
-                "abcdefghijklmnopqrstuvwxyz"
-                "áéíóúüñàèìòùâêîôûäëïöüç"  # Spanish
-                "ãõâêîôûàèìòùç"             # Portuguese
-                "æœÿ"                        # French extended
-                "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                "ÁÉÍÓÚÜÑÃÕÀÈÌÒÙÂÊÎÔÛ"
-                "0123456789"
-                " .,;:!?-_'\"()[]{}/@#$%&*+"
-            ),
+            # CAMBIO vs v1 (lista de caracteres ES/EN/PT/FR escrita a
+            # mano): ahora son los 256 bytes de ByteLevel. Esto es lo
+            # que garantiza "nunca hay <UNK>" para CUALQUIER caracter
+            # de CUALQUIER idioma o simbolo, no solo los anticipados.
+            initial_alphabet = ByteLevel.alphabet(),
         )
 
         self._tokenizer.train(files=files, trainer=trainer)
@@ -134,6 +147,7 @@ class ArdenTokenizer:
             min_frequency  = min_frequency,
             special_tokens = SPECIAL_TOKENS,
             show_progress  = True,
+            initial_alphabet = ByteLevel.alphabet(),
         )
 
         self._tokenizer.train_from_iterator(
@@ -320,98 +334,3 @@ class ArdenTokenizer:
     def __repr__(self) -> str:
         n = len(self) if self._tokenizer else "untrained"
         return f"ArdenTokenizer(vocab_size={n})"
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-#  Bootstrap — smoke test sin datos reales
-# ──────────────────────────────────────────────────────────────────────────────
-
-def build_bootstrap_tokenizer(
-    vocab_size: int = 1_000,
-    save_dir  : Optional[Path] = None,
-) -> ArdenTokenizer:
-    """
-    Trains a small tokenizer on synthetic ES/EN corpus.
-    Useful for model smoke tests before real data is available.
-    """
-    corpus = [
-        # Español
-        "Hola, ¿cómo estás? Estoy bien, gracias.",
-        "El modelo de inteligencia artificial aprende de los datos.",
-        "La red neuronal procesa texto en español e inglés.",
-        "Buenos días, ¿en qué puedo ayudarte hoy?",
-        "El aprendizaje automático transforma la industria moderna.",
-        "Por favor escribe una historia corta sobre el mar.",
-        "La tecnología avanza a pasos agigantados cada año.",
-        "¿Cuál es la capital de El Salvador? Es San Salvador.",
-        "El software libre permite a todos colaborar y mejorar.",
-        "Necesito ayuda con mi proyecto de programación en Python.",
-        # English
-        "Hello, how are you? I am fine, thank you.",
-        "The artificial intelligence model learns from data.",
-        "The neural network processes text in Spanish and English.",
-        "Good morning, how can I help you today?",
-        "Machine learning is transforming the modern industry.",
-        "Please write a short story about the ocean.",
-        "Technology advances at a rapid pace every year.",
-        "What is the capital of Arizona? It is Phoenix.",
-        "Open source software allows everyone to collaborate.",
-        "I need help with my Python programming project.",
-        # Português
-        "Olá, como vai você? Estou bem, obrigado.",
-        "O modelo de inteligência artificial aprende com os dados.",
-        "A rede neural processa texto em quatro idiomas diferentes.",
-        "Bom dia, como posso ajudá-lo hoje?",
-        "A tecnologia avança rapidamente a cada ano que passa.",
-        # Français
-        "Bonjour, comment allez-vous? Je vais bien, merci.",
-        "Le modèle d'intelligence artificielle apprend des données.",
-        "Le réseau de neurones traite le texte en plusieurs langues.",
-        "Bonjour, comment puis-je vous aider aujourd'hui?",
-        "La technologie progresse rapidement chaque année.",
-    ] * 100
-
-    tok = ArdenTokenizer(vocab_size=vocab_size)
-    tok.train_from_iterator(corpus, min_frequency=1, length=len(corpus))
-
-    if save_dir:
-        tok.save(save_dir)
-
-    return tok
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-#  Main — smoke test
-# ──────────────────────────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-    import sys
-    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
-
-    print("Training bootstrap tokenizer...")
-    tok = build_bootstrap_tokenizer(vocab_size=500)
-    print(tok)
-
-    # Test ES
-    text_es = "Hola, soy Arden, un asistente de propósito general."
-    ids_es  = tok.encode(text_es)
-    back_es = tok.decode(ids_es)
-    print(f"\nES Input : {text_es}")
-    print(f"ES IDs   : {ids_es[:10]} ...")
-    print(f"ES Decode: {back_es}")
-
-    # Test EN
-    text_en = "Hello, I am Arden, a general purpose assistant."
-    ids_en  = tok.encode(text_en)
-    back_en = tok.decode(ids_en)
-    print(f"\nEN Input : {text_en}")
-    print(f"EN IDs   : {ids_en[:10]} ...")
-    print(f"EN Decode: {back_en}")
-
-    # Test chat format
-    chat_ids = tok.encode_chat(
-        system="Eres un asistente útil.",
-        user="¿Qué es Python?",
-    )
-    print(f"\nChat IDs : {chat_ids[:15]} ...")
-    print("OK")

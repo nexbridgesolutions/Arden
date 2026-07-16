@@ -1,9 +1,9 @@
 """
-ARDEN 0.2B — Training Loop
+ARDEN 0.3B — Training Loop
 Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
 SPDX-License-Identifier: Arden Community License v1.0
 
-Training script for ARDEN 0.2B on GTX 1050 2GB with float16 AMP.
+Training script for ARDEN 0.3B on GTX 1660 Super 6GB with float32 AMP.
 """
 
 from __future__ import annotations
@@ -143,12 +143,12 @@ class ArdenTrainer:
         model = ArdenModel(self.cfg_m)
 
         # Freeze backbone — entrena solo últimas 2 capas + lm_head
-        print("  Freezing backbone...")
-        for name, param in model.named_parameters():
-            param.requires_grad = False
-        for name, param in model.named_parameters():
-            if any(x in name for x in ["layers.0.", "layers.1.", "norm_final", "lm_head"]):
-                param.requires_grad = True
+        #print("  Freezing backbone...")
+        #for name, param in model.named_parameters():
+           # param.requires_grad = False
+        #for name, param in model.named_parameters():
+         #   if any(x in name for x in ["layers.0.", "layers.1.", "norm_final", "lm_head"]):
+          #      param.requires_grad = True
 
         trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
         total     = model.num_parameters()
@@ -277,15 +277,21 @@ class ArdenTrainer:
 
         if resume_path is not None:
             print(f"\n  Resuming from {resume_path.name}...")
-            ckpt = torch.load(resume_path, map_location=self.device, weights_only=True)
+            ckpt = torch.load(resume_path, map_location="cpu", weights_only=True)
             model.load_state_dict(ckpt["model_state"])
             if "optimizer_state" in ckpt:
                 try:
                     optimizer.load_state_dict(ckpt["optimizer_state"])
+                    for state in optimizer.state.values():
+                        for k, v in state.items():
+                            if torch.is_tensor(v):
+                                state[k] = v.to(self.device)
                     print("  Optimizer state restored")
                 except ValueError:
                     print("  Optimizer state skipped (freeze config changed) — fresh optimizer")
             self.step = ckpt["step"]
+            del ckpt
+            torch.cuda.empty_cache()
             print(f"  Resumed at step {self.step}")
         else:
             print("\n  No checkpoint found — starting from scratch")
@@ -354,7 +360,7 @@ class ArdenTrainer:
 
                 if self.step % self.cfg_t.log_interval == 0:
                     elapsed  = time.time() - t0
-                    loss_val = accum_loss * self.cfg_t.gradient_accumulation_steps
+                    loss_val = accum_loss
                     ppl      = math.exp(min(loss_val, 20))
                     vram_gb  = torch.cuda.memory_allocated() / 1e9
                     ram_gb   = self._ram_usage()
