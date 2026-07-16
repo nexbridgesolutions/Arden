@@ -187,7 +187,7 @@ These are the four dominant languages of the Americas. Over 1 billion people acr
 **Arden** is developed and owned by **Nex Bridge Solutions LLC** (Arizona, USA), led by **David Ernesto Arriaga Pineda**.
 
 - 🌐 [nexbridgesolutions.com](https://nexbridgesolutions.com)
-- 📧 legal@nexbridgesolutions.com
+- 📧 sales@nexbridgesolutions.com
 - 🤗 [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-280M)
 
 ## Citation
