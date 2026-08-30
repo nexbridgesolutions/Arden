@@ -189,6 +189,7 @@ These are the four dominant languages of the Americas. Over 1 billion people acr
 - 🌐 [nexbridgesolutions.com](https://nexbridgesolutions.com)
 - 📧 sales@nexbridgesolutions.com
 - 🤗 [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-280M)
+- Donations:  https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6
 
 ## Citation
 
