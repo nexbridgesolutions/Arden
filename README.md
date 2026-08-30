@@ -11,12 +11,13 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5+-red.svg)](https://pytorch.org)
 [![Parameters](https://img.shields.io/badge/Parameters-280M-orange.svg)]()
 [![Status](https://img.shields.io/badge/Status-Training-yellow.svg)]()
-
+[![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6)
 </div>
 
 ---
 
 The Arden project aims to pretrain a family of multilingual language models **focused on the languages of the Americas** — Spanish, English, Portuguese, and French — **built entirely from scratch in PyTorch** — no pretrained weights, no model forks. The current model, **ARDEN 1.0 (280M parameters)**, is being pretrained on consumer hardware: a single NVIDIA GTX 1660 Super with 6GB of VRAM. 🚀
+- 💚 **Support this project:** [Donate via PayPal](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6) — Donations fund ARDEN AI, our open-source project. They pay for more compute — help us train this AI for you.
 
 Over 1 billion people across North, Central, and South America speak these four languages as their first language. Arden was designed from the tokenizer up to serve them — not as an afterthought, but as the core mission.
 
