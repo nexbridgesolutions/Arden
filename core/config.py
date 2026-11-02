@@ -25,21 +25,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # /opt/arden
 @dataclass
 class ModelConfig:
     """
-    Transformer ~280M parameters — decoder-only, general purpose.
+    Transformer ~300M parameters — decoder-only, general purpose.
     ARDEN 2.0 — optimized for GTX 1660 Super 6GB VRAM.
 
-    Parameter estimate (tie_embeddings=True, verificado con conteo real):
-      Token embedding : 32_000 x 896   =   28.7 M
-      Pos  embedding  :    512 x 896   =    0.5 M
-      26 x layers     :  26 x 9.65 M   =  250.9 M
-      LM head         :  tied          =    0.0 M
+    Parameter breakdown (tie_embeddings=True, con biases y LayerNorm):
+      Token embedding : 32_000 x 896   =   28,672,000
+      Pos  embedding  :    512 x 896   =      458,752
+      28 x layers     :  28 x 9,645,440 =  270,072,320
+        (por capa: attn 3,214,848 + ffn 6,427,008 + 2 LayerNorm 3,584)
+      Final LayerNorm :                =        1,792
+      LM head         :  tied          =            0
       -----------------------------------------------
-      Total real (model.num_parameters())  = 279.9 M
+      Total = 299,204,864 (299.2 M, -0.27% vs 300M)
     """
     vocab_size : int   = 32_000
     d_model    : int   = 896
     n_heads    : int   = 14
-    n_layers   : int   = 26
+    n_layers   : int   = 28
     d_ff       : int   = 3_584
     d_head     : int   = 64
     max_seq_len: int   = 512
