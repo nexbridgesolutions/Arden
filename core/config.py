@@ -22,11 +22,11 @@ class ModelConfig:
     """
     Transformer ~300M parameters — decoder-only, general purpose.
     
-    Parameter breakdown (tie_embeddings=True, con biases y LayerNorm):
+    Parameter breakdown (tie_embeddings=True, with biases and LayerNorm):
       Token embedding : 32_000 x 896   =   28,672,000
       Pos  embedding  :    512 x 896   =      458,752
       28 x layers     :  28 x 9,645,440 =  270,072,320
-        (por capa: attn 3,214,848 + ffn 6,427,008 + 2 LayerNorm 3,584)
+        (per layer: attn 3,214,848 + ffn 6,427,008 + 2 LayerNorm 3,584)
       Final LayerNorm :                =        1,792
       LM head         :  tied          =            0
       -----------------------------------------------

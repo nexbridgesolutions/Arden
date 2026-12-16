@@ -1,4 +1,4 @@
-"""ARDEN 1.0 - Tokenizacion a .bin (uint16) con balance exacto por idioma."""
+"""ARDEN 1.0 - Tokenization to .bin (uint16) with exact balance per language."""
 import argparse, json, time
 from pathlib import Path
 import numpy as np
@@ -52,7 +52,7 @@ def build(a):
     totals = {l: int(lens[l].sum()) for l in LANGS}
     val_t = int(a.val_mtokens * 1e6)
     target = min(totals.values()) - val_t
-    print("tokens por idioma:", totals, "| tope de entrenamiento por idioma:", target)
+    print("tokens per language:", totals, "| training cap per language:", target)
 
     sel_train, sel_val = [], []
     for i, l in enumerate(LANGS):
@@ -75,7 +75,7 @@ def build(a):
                 mm[l][s:s + lens[l][d]].tofile(f); n += int(lens[l][d])
         print(f"{name}.bin: {n:,} tokens ({n*2/1e9:.2f} GB)")
         if name == "train":
-            print(f"epocas para 20 tokens/parametro con 299.2M: {20*299.2e6/n:.2f}")
+            print(f"epochs for 20 tokens/parameter with 299.2M: {20*299.2e6/n:.2f}")
 
 
 if __name__ == "__main__":
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="context/data/bin")
     ap.add_argument("--tok", default="context/data/vocab/tokenizer.json")
     ap.add_argument("--langs", nargs="+", default=LANGS)
-    ap.add_argument("--limit-mb", type=float, default=0, help="solo pruebas")
+    ap.add_argument("--limit-mb", type=float, default=0, help="tests only")
     ap.add_argument("--val-mtokens", type=float, default=5.0)
     a = ap.parse_args()
     tokenize(a) if a.cmd == "tokenize" else build(a)

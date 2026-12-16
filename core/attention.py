@@ -1,8 +1,8 @@
 # ARDEN 1.0 - Nex Bridge Solutions LLC
 """
-Multi-Head Self-Attention con scaled_dot_product_attention (SDPA).
-- Sin padding (corpus empaquetado): usa is_causal=True, camino rapido.
-- Con padding (inferencia por lotes): combina mascara causal y de padding.
+Multi-Head Self-Attention with scaled_dot_product_attention (SDPA).
+- Without padding (packed corpus): uses is_causal=True, the fast path.
+- With padding (batched inference): combines the causal mask and the padding mask.
 """
 from __future__ import annotations
 from typing import Optional

@@ -3,11 +3,11 @@ ARDEN 1.0 — Multilingual BPE Tokenizer ES/EN/PT/FR (ByteLevel)
 Copyright 2026 Nex Bridge Solutions LLC — David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
-Tokenizador ByteLevel BPE, compatible con exportacion GGUF/Ollama
-(arquitectura gpt2 en llama.cpp). Usa pre_tokenizer ByteLevel y un decoder
-ByteLevel explicito. Esto preserva la informacion de espacios dentro de los propios
-tokens (prefijo Ġ), que es lo que el detokenizer en C++ de llama.cpp
-espera para reconstruir texto correctamente.
+ByteLevel BPE tokenizer, compatible with GGUF/Ollama export (gpt2
+architecture in llama.cpp). It uses a ByteLevel pre_tokenizer and an
+explicit ByteLevel decoder. This keeps the space information inside the
+tokens themselves (the Ġ prefix), which is what the C++ detokenizer of
+llama.cpp expects in order to rebuild text correctly.
 
 Special tokens:
   <PAD> <UNK> <BOS> <EOS> <MASK>
@@ -35,7 +35,7 @@ from tokenizers.processors import TemplateProcessing
 
 SPECIAL_TOKENS: List[str] = [
     "<PAD>",        # 0 — padding
-    "<UNK>",        # 1 — unknown (en la practica casi nunca se usa con ByteLevel)
+    "<UNK>",        # 1 — unknown (almost never used with ByteLevel)
     "<BOS>",        # 2 — beginning of sequence
     "<EOS>",        # 3 — end of sequence
     "<MASK>",       # 4 — masked token (MLM future use)
@@ -51,8 +51,8 @@ SPECIAL_TOKENS: List[str] = [
 
 class ArdenTokenizer:
     """
-    BPE tokenizer ByteLevel para texto general multilingue.
-    Compatible nativamente con llama.cpp/Ollama (arquitectura gpt2).
+    ByteLevel BPE tokenizer for general multilingual text.
+    Natively compatible with llama.cpp/Ollama (gpt2 architecture).
 
     Training:
         tok = ArdenTokenizer(vocab_size=32_000)
@@ -83,14 +83,12 @@ class ArdenTokenizer:
     def _build_tokenizer(self) -> Tokenizer:
         tok = Tokenizer(BPE(unk_token="<UNK>"))
         tok.normalizer   = NormSequence([NFKC()])
-        # CAMBIO vs v1 (era Whitespace): ByteLevel preserva el espacio
-        # como parte del byte-stream, codificado dentro del token
-        # siguiente via prefijo "Ġ". add_prefix_space=False porque
-        # <BOS>/<EOS> ya se manejan via post_processor.
+        # ByteLevel keeps the space as part of the byte stream, encoded
+        # inside the next token via the "Ġ" prefix. add_prefix_space=False
+        # because <BOS>/<EOS> are already handled by the post_processor.
         tok.pre_tokenizer = ByteLevel(add_prefix_space=False)
-        # CAMBIO vs v1 (no existia ningun decoder, quedaba null):
-        # este decoder es el que reconstruye el texto exacto a partir
-        # de los tokens, incluido el prefijo Ġ -> espacio real.
+        # This decoder rebuilds the exact text from the tokens,
+        # including the Ġ prefix -> real space.
         tok.decoder = ByteLevelDecoder()
         tok.post_processor = TemplateProcessing(
             single="<BOS> $A <EOS>",
@@ -116,10 +114,9 @@ class ArdenTokenizer:
             min_frequency  = min_frequency,
             special_tokens = SPECIAL_TOKENS,
             show_progress  = show_progress,
-            # CAMBIO vs v1 (lista de caracteres ES/EN/PT/FR escrita a
-            # mano): ahora son los 256 bytes de ByteLevel. Esto es lo
-            # que garantiza "nunca hay <UNK>" para CUALQUIER caracter
-            # de CUALQUIER idioma o simbolo, no solo los anticipados.
+            # The initial alphabet is the 256 ByteLevel bytes. This is what
+            # guarantees "there is never an <UNK>" for ANY character of ANY
+            # language or symbol, not only the anticipated ones.
             initial_alphabet = ByteLevel.alphabet(),
         )
 

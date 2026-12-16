@@ -131,7 +131,7 @@ Run three very small training steps. Nothing is saved:
 python3 tools/train.py --data-dir corpus/bin --micro-bs 1 --grad-ckpt --global-seqs 8 --smoke 3
 ```
 
-At the end it prints a line similar to `SMOKE OK | pico X.X GB | ... tok/s`. The peak memory should be below your GPU's total (6 GB). If you see `CUDA out of memory`, see the troubleshooting section.
+At the end it prints a line similar to `SMOKE OK | peak X.X GB | ... tok/s average`. The peak memory should be below your GPU's total (6 GB). If you see `CUDA out of memory`, see the troubleshooting section.
 
 ## 9. Train
 
@@ -199,9 +199,9 @@ You can then use the file with llama.cpp or Ollama (`ollama create arden -f olla
 |---|---|
 | `torch.cuda.is_available()` is `False` | Check `nvidia-smi`. Reinstall the driver (step 2) and reboot |
 | `CUDA out of memory` | Use `--micro-bs 1 --grad-ckpt`. Leave the graphical session (step 9). Close other programs that use the GPU. If it still fails, 6 GB is not enough: use a GPU with 8 GB or more |
-| `AVISO: solo X GB libres, no guardo` | Free at least 8 GB of disk space on the drive that holds `ckpt/` |
-| `config distinta a la esperada` | `core/config.py` was modified. The trainer only accepts 512 tokens of context and a 32,000-token vocabulary |
-| `global-seqs ... debe ser multiplo` | Make `--global-seqs` a multiple of `--micro-bs` times the number of GPUs |
+| `WARNING: only X GB free, not saving` | Free at least 8 GB of disk space on the drive that holds `ckpt/` |
+| `unexpected config (expected 512 context and 32,000 vocab)` | `core/config.py` was modified. The trainer only accepts 512 tokens of context and a 32,000-token vocabulary |
+| `global-seqs (...) must be a multiple of micro-bs*GPUs (...)` | Make `--global-seqs` a multiple of `--micro-bs` times the number of GPUs |
 | Loss becomes `nan` or jumps up | Stop, go back to the last good checkpoint and do not change the learning-rate settings |
 | Training stopped by itself after 10.5 hours | This is expected. Run the same command again to resume |
 

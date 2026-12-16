@@ -1,4 +1,4 @@
-"""ARDEN 1.0 - Tokenizador BPE ByteLevel de 32k (en/es/pt/fr, muestra igual por idioma)."""
+"""ARDEN 1.0 - 32k ByteLevel BPE tokenizer (en/es/pt/fr, equal sample per language)."""
 import argparse, hashlib, json
 from pathlib import Path
 from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders, normalizers
@@ -18,9 +18,9 @@ def sample_docs(root, langs, mb_per_lang):
             with open(part, encoding="utf-8") as f:
                 for line in f:
                     doc = json.loads(line)
-                    if h(doc["id"] + "x") < p:      # sal distinta a la del muestreo de descarga
+                    if h(doc["id"] + "x") < p:      # different salt from the one used for download sampling
                         n += len(doc["text"]); yield doc["text"]
-        print(f"[{lang}] muestra: {n/1e6:.0f} M caracteres", flush=True)
+        print(f"[{lang}] sample: {n/1e6:.0f} M characters", flush=True)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -39,4 +39,4 @@ if __name__ == "__main__":
     tok.train_from_iterator(sample_docs(a.raw, ["en", "es", "pt", "fr"], a.mb_per_lang), trainer=trainer)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     tok.save(str(Path(a.out) / "tokenizer.json"))
-    print("vocab:", tok.get_vocab_size(), "| ids especiales:", [tok.token_to_id(s) for s in SPECIAL])
+    print("vocab:", tok.get_vocab_size(), "| special ids:", [tok.token_to_id(s) for s in SPECIAL])

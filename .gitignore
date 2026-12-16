@@ -6,11 +6,11 @@ __pycache__/
 *.pyd
 .Python
 
-# Checkpoints — muy pesados para git
+# Checkpoints — too heavy for git
 checkpoints/*.pt
 checkpoints/finetune/
 
-# Datos raw — se regeneran
+# Raw data — regenerated
 data/raw/
 data/cache/
 data/balanced/
@@ -18,10 +18,10 @@ data/balanced/
 # Logs
 logs/
 
-# Vocab — se regenera
+# Vocab — regenerated
 data/vocab/
 
-# Config generada
+# Generated config
 arden_config.json
 
 # VS Code
@@ -32,19 +32,19 @@ arden_config.json
 *.pid
 .DS_Store
 
-# Corpus tokenizado — 23GB, nunca subir
+# Tokenized corpus — never upload
 data/processed/
 
-# Corpus datasets — demasiado pesados para GitHub, se re-descargan
+# Corpus datasets — too heavy for GitHub
 data/corpus_6b/
 *.parquet
 
-# Checkpoints — nunca subir
+# Checkpoints — never upload
 checkpoints/
 *.pt
 *.pth
 
-# GGUF exportados
+# Exported GGUF
 gguf/
 *.gguf
 
@@ -53,5 +53,5 @@ data/bin/
 data/vocab_tmp/
 .venv/
 
-# Datos y artefactos locales (context/)
+# Local data and artifacts (context/)
 context/

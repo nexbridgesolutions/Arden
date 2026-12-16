@@ -50,10 +50,10 @@ def generate(model, tokenizer, prompt: str,
                 else:
                     logits[0, tok] *= repetition_penalty
 
-            # Temperatura
+            # Temperature
             logits = logits / temperature
 
-            # Top-k — limita el muestreo a los k tokens más probables
+            # Top-k — limits sampling to the k most probable tokens
             if top_k > 0:
                 kth = torch.topk(logits, top_k)[0][:, -1:]
                 logits = logits.masked_fill(logits < kth, float('-inf'))
@@ -70,23 +70,23 @@ def generate(model, tokenizer, prompt: str,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ARDEN 1.0 — generación single-shot por CLI")
+        description="ARDEN 1.0 — single-shot generation from the command line")
     parser.add_argument("prompt", nargs="+",
-                        help="Texto inicial a continuar")
+                        help="Starting text to continue")
     parser.add_argument("--tokens", type=int, default=60,
-                        help="Máximo de tokens nuevos (default 60)")
+                        help="Maximum new tokens (default 60)")
     parser.add_argument("--temp", type=float, default=0.8,
-                        help="Temperatura de sampling (default 0.8)")
+                        help="Sampling temperature (default 0.8)")
     parser.add_argument("--topk", type=int, default=40,
-                        help="Top-k para el sampling (default 40)")
+                        help="Top-k for sampling (default 40)")
     parser.add_argument("--reppen", type=float, default=1.3,
-                        help="Penalización por repetición (default 1.3)")
+                        help="Repetition penalty (default 1.3)")
     parser.add_argument("--vocab", type=str,
                         default="context/data/vocab",
-                        help="Directorio del tokenizer")
+                        help="Tokenizer directory")
     parser.add_argument("--ckpt", type=str,
                         default="context/ckpt/last.pt",
-                        help="Ruta al checkpoint")
+                        help="Path to the checkpoint")
     args = parser.parse_args()
 
     prompt = " ".join(args.prompt)
@@ -95,16 +95,16 @@ def main():
     vocab_dir = Path(args.vocab)
     ckpt_path = Path(args.ckpt)
 
-    print("Cargando tokenizer...")
+    print("Loading tokenizer...")
     tokenizer = ArdenTokenizer.load(vocab_dir)
 
-    print("Cargando modelo...")
+    print("Loading model...")
     model = ArdenModel(cfg.model)
     ckpt  = torch.load(ckpt_path, map_location='cpu', weights_only=True)
     model.load_state_dict(ckpt['model'])
     model.eval()
 
-    print(f"Parámetros: {model.num_parameters():,}\n")
+    print(f"Parameters: {model.num_parameters():,}\n")
     print(f"Prompt : {prompt}")
 
     salida = generate(

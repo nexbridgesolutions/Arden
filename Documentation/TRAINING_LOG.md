@@ -1,7 +1,7 @@
 # Arden — Training Log
 
-Bitácora de fases de entrenamiento del modelo Arden 0.2B.
-Cada entrada documenta hardware, configuración, resultados y muestras reales de inferencia.
+Training phase log of the Arden 0.2B model.
+Each entry documents hardware, configuration, results and real inference samples.
 
 ---
 ## Experimental methodology — rotating gradual unfreezing

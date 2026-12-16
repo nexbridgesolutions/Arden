@@ -1,4 +1,4 @@
-"""ARDEN 1.0 - Entrenamiento DDP (2x T4, fp16) sobre train.bin empaquetado en bloques de 512."""
+"""ARDEN 1.0 - DDP training (2x T4, fp16) on a train.bin packed in 512-token blocks."""
 import argparse, math, os, sys, time, shutil
 from contextlib import nullcontext
 from datetime import timedelta
@@ -49,10 +49,10 @@ def parse():
     p = argparse.ArgumentParser()
     p.add_argument("--data-dir", default=None)
     p.add_argument("--ckpt-dir", default="ckpt")
-    p.add_argument("--resume", default=None, help="ruta a un checkpoint last.pt")
+    p.add_argument("--resume", default=None, help="path to a last.pt checkpoint")
     p.add_argument("--epochs", type=float, default=2.31)
-    p.add_argument("--global-seqs", type=int, default=512, help="secuencias de 512 por paso (512 = 262k tokens)")
-    p.add_argument("--micro-bs", type=int, default=8, help="secuencias por GPU y microlote")
+    p.add_argument("--global-seqs", type=int, default=512, help="512-token sequences per step (512 = 262k tokens)")
+    p.add_argument("--micro-bs", type=int, default=8, help="sequences per GPU and micro-batch")
     p.add_argument("--lr", type=float, default=4e-4)
     p.add_argument("--min-lr", type=float, default=4e-5)
     p.add_argument("--warmup", type=int, default=1000)
@@ -60,7 +60,7 @@ def parse():
     p.add_argument("--beta2", type=float, default=0.95)
     p.add_argument("--clip", type=float, default=1.0)
     p.add_argument("--dropout", type=float, default=0.0)
-    p.add_argument("--grad-ckpt", action="store_true", help="activa checkpoint por capa (ahorra VRAM, ~30% mas lento)")
+    p.add_argument("--grad-ckpt", action="store_true", help="enables per-layer checkpointing (saves VRAM, ~30% slower)")
     p.add_argument("--save-minutes", type=float, default=60)
     p.add_argument("--time-limit-hours", type=float, default=10.5)
     p.add_argument("--eval-interval", type=int, default=500)
@@ -84,11 +84,11 @@ def main():
     train, val = Blocks(f"{data_dir}/train.bin"), Blocks(f"{data_dir}/val.bin")
 
     cfg = ArdenConfig().model
-    assert cfg.max_seq_len == BLOCK and cfg.vocab_size == 32000, "config distinta a la esperada"
+    assert cfg.max_seq_len == BLOCK and cfg.vocab_size == 32000, "unexpected config (expected 512 context and 32,000 vocab)"
     cfg.dropout = cfg.attention_dropout = cfg.ffn_dropout = a.dropout
     torch.manual_seed(42)
     model = ArdenModel(cfg)
-    assert hasattr(model, "use_checkpoint"), "Aplica el parche de core/model.py (use_checkpoint)"
+    assert hasattr(model, "use_checkpoint"), "core/model.py must define use_checkpoint"
     model.use_checkpoint = a.grad_ckpt
     model.to(dev)
     n_params = model.num_parameters()
@@ -106,20 +106,20 @@ def main():
         ck = torch.load(rp, map_location="cpu", weights_only=True)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); scaler.load_state_dict(ck["scaler"])
         step = ck["step"]; del ck
-        log(f"Reanudado desde {rp} en el paso {step}")
+        log(f"Resumed from {rp} at step {step}")
     else:
-        log("Sin checkpoint: empiezo desde cero")
+        log("No checkpoint: starting from scratch")
 
     G, mb = a.global_seqs, a.micro_bs
     per_micro = mb * world
-    assert G % per_micro == 0, f"global-seqs ({G}) debe ser multiplo de micro-bs*GPUs ({per_micro})"
+    assert G % per_micro == 0, f"global-seqs ({G}) must be a multiple of micro-bs*GPUs ({per_micro})"
     accum = G // per_micro
     total = a.smoke or math.ceil(a.epochs * train.n / G)
     ddp = DDP(model, device_ids=[local], gradient_as_bucket_view=True) if world > 1 else model
     log("=" * 60)
-    log(f"ARDEN train_ddp | params {n_params:,} ({n_params/1e6:.1f}M) | GPUs {world} | data {data_dir}")
-    log(f"bloques train {train.n:,} | pasos totales {total:,} | batch {G}x{BLOCK}={G*BLOCK:,} tok | accum {accum} | micro {mb}/GPU")
-    log(f"epocas {total*G/train.n:.2f} | tokens procesados {total*G*BLOCK/1e9:.2f}B | grad-ckpt {a.grad_ckpt} | dropout {a.dropout}")
+    log(f"ARDEN train | params {n_params:,} ({n_params/1e6:.1f}M) | GPUs {world} | data {data_dir}")
+    log(f"train blocks {train.n:,} | total steps {total:,} | batch {G}x{BLOCK}={G*BLOCK:,} tok | accum {accum} | micro {mb}/GPU")
+    log(f"epochs {total*G/train.n:.2f} | tokens processed {total*G*BLOCK/1e9:.2f}B | grad-ckpt {a.grad_ckpt} | dropout {a.dropout}")
     log("=" * 60)
 
     def evaluate():
@@ -138,12 +138,12 @@ def main():
         if rank == 0:
             free = shutil.disk_usage(ck_dir).free
             if free < 8e9:
-                print(f"AVISO: solo {free/1e9:.1f} GB libres, no guardo"); return
+                print(f"WARNING: only {free/1e9:.1f} GB free, not saving"); return
             tmp = ck_dir / "last.pt.tmp"
             torch.save({"step": step, "model": model.state_dict(), "opt": opt.state_dict(),
                         "scaler": scaler.state_dict()}, tmp)
             os.replace(tmp, ck_dir / "last.pt")
-            print(f"Checkpoint guardado (paso {step})", flush=True)
+            print(f"Checkpoint saved (step {step})", flush=True)
         if world > 1: dist.barrier()
 
     model.train(); opt.zero_grad(set_to_none=True)
@@ -176,14 +176,14 @@ def main():
             eta = (total - step) * dt / n_acc / 3600
             log(f"step {step:>6}/{total} | loss {la.item():.4f} | ppl {math.exp(min(la.item(), 20)):.1f} | lr {lr:.2e} | "
                 f"gn {float(gn):.2f} | scale {scaler.get_scale():.0f} | {tps:,.0f} tok/s | "
-                f"VRAM pico {torch.cuda.max_memory_allocated()/1e9:.1f}GB | ETA {eta:.1f}h")
+                f"VRAM peak {torch.cuda.max_memory_allocated()/1e9:.1f}GB | ETA {eta:.1f}h")
             loss_acc.zero_(); n_acc = 0; t_log = now
 
         if a.smoke:
             continue
         if step % a.eval_interval == 0:
             v = evaluate(); best = min(best, v)
-            log(f"  VAL loss {v:.4f} | ppl {math.exp(min(v, 20)):.1f} | mejor {best:.4f}")
+            log(f"  VAL loss {v:.4f} | ppl {math.exp(min(v, 20)):.1f} | best {best:.4f}")
         over = (time.time() - t_start) > a.time_limit_hours * 3600
         due = over or (time.time() - t_save) > a.save_minutes * 60
         if world > 1:
@@ -192,7 +192,7 @@ def main():
         if due:
             save(); t_save = time.time()
             if over:
-                log("Limite de tiempo alcanzado: salgo limpio. Relanza el mismo comando para continuar.")
+                log("Time limit reached: exiting cleanly. Run the same command again to continue.")
                 break
 
     if not a.smoke and step >= total:
@@ -201,11 +201,11 @@ def main():
         if rank == 0:
             torch.save({"model": {k: t.half() for k, t in model.state_dict().items()}, "val_loss": v},
                        ck_dir / "arden_1_0_final_fp16.pt")
-        log("Entrenamiento completo")
+        log("Training complete")
     elif a.smoke:
         el = time.time() - t_start
-        log(f"SMOKE OK | pico {torch.cuda.max_memory_allocated()/1e9:.1f} GB | "
-            f"{(step-start_step)*G*BLOCK/el:,.0f} tok/s medio")
+        log(f"SMOKE OK | peak {torch.cuda.max_memory_allocated()/1e9:.1f} GB | "
+            f"{(step-start_step)*G*BLOCK/el:,.0f} tok/s average")
     if world > 1: dist.destroy_process_group()
 
 
