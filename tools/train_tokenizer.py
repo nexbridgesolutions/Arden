@@ -1,115 +1,42 @@
-"""
-ARDEN — Entrenamiento del tokenizer ByteLevel (con muestreo, evita OOM)
-Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
-
-Version ajustada tras OOM en el primer intento: el corpus completo (23GB)
-no cabe en memoria para el diccionario de frecuencias del BpeTrainer en
-una maquina de 8GB RAM. Esta version toma una muestra fija de lineas de
-CADA shard (balanceada, no solo los primeros archivos) y la escribe a
-un archivo temporal de muestra antes de entrenar.
-
-~150,000 lineas por shard x 50 shards ~ una muestra de varios cientos de
-MB, suficiente para que el vocabulario BPE de 32k se estabilice sin
-acercarse al limite de RAM.
-
-Uso:
-    python3 tools/train_tokenizer.py
-"""
-
-import sys
-import glob
-import random
+"""ARDEN 1.0 - Tokenizador BPE ByteLevel de 32k (en/es/pt/fr, muestra igual por idioma)."""
+import argparse, hashlib, json
 from pathlib import Path
+from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders, normalizers
 
-sys.path.insert(0, '/opt/arden')
-from core.tokenizer import ArdenTokenizer
+SPECIAL = ["<PAD>", "<UNK>", "<BOS>", "<EOS>", "<MASK>", "<USER>", "<ASSISTANT>", "<SYSTEM>"]
 
-CORPUS_DIR      = "/opt/arden/data/arden_corpus_v1"
-VOCAB_OUT       = "/opt/arden/data/vocab"
-SAMPLE_FILE     = "/opt/arden/data/tokenizer_sample.txt"
-VOCAB_SIZE      = 32_000
-LINES_PER_SHARD = 3_000   # ajustar a la baja si vuelve a faltar RAM
-RANDOM_SEED     = 42
+def h(doc_id):
+    return int(hashlib.md5(str(doc_id).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
-
-def build_sample(files: list[str]) -> str:
-    """Toma una muestra balanceada de lineas de cada shard y la escribe
-    a un solo archivo temporal, para no tener que leer los 23GB completos
-    durante el entrenamiento del BpeTrainer."""
-    random.seed(RANDOM_SEED)
-    Path(SAMPLE_FILE).parent.mkdir(parents=True, exist_ok=True)
-
-    total_lines_written = 0
-    with open(SAMPLE_FILE, "w", encoding="utf-8") as out:
-        for fpath in files:
-            print(f"  Muestreando {fpath} ...")
-            # Reservoir sampling simple: leemos linea por linea sin cargar
-            # el shard completo en memoria de una vez.
-            reservoir = []
-            with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
-                for i, line in enumerate(f):
-                    if i < LINES_PER_SHARD:
-                        reservoir.append(line)
-                    else:
-                        j = random.randint(0, i)
-                        if j < LINES_PER_SHARD:
-                            reservoir[j] = line
-            for line in reservoir:
-                out.write(line if line.endswith("\n") else line + "\n")
-            total_lines_written += len(reservoir)
-
-    size_mb = Path(SAMPLE_FILE).stat().st_size / (1024 * 1024)
-    print(f"\nMuestra escrita: {SAMPLE_FILE} ({size_mb:.1f} MB, "
-          f"{total_lines_written:,} lineas)")
-    return SAMPLE_FILE
-
-
-def main():
-    files = sorted(glob.glob(f"{CORPUS_DIR}/*.txt"))
-    if not files:
-        raise SystemExit(f"No se encontraron archivos .txt en {CORPUS_DIR}")
-
-    print(f"Archivos de corpus encontrados: {len(files)}")
-
-    sample_path = build_sample(files)
-
-    print(f"\nEntrenando tokenizer ByteLevel (vocab_size={VOCAB_SIZE}) "
-          f"sobre la muestra...")
-    tok = ArdenTokenizer(vocab_size=VOCAB_SIZE)
-    tok.train(files=[sample_path], min_frequency=2, show_progress=True)
-
-    print(f"\nGuardando tokenizer en {VOCAB_OUT}/ ...")
-    tok.save(VOCAB_OUT)
-
-    print("\n=== Verificacion inmediata ===")
-    test_text = "Once upon a time, in a small village,"
-    ids = tok.encode(test_text)
-    tokens = [tok.id_to_token(i) for i in ids]
-    decoded = tok.decode(ids)
-
-    print(f"Texto original : {test_text!r}")
-    print(f"Tokens         : {tokens}")
-    print(f"Decode         : {decoded!r}")
-
-    vocab = tok.vocab
-    n_with_g = sum(1 for t in vocab if 'Ġ' in t)
-    print(f"\nTokens con marcador de espacio (Ġ): {n_with_g} / {len(vocab)}")
-
-    if n_with_g == 0:
-        print("\n!!! ALERTA: 0 tokens con Ġ. El pre_tokenizer NO quedo como ByteLevel.")
-        print("!!! NO continuar al preprocesamiento del corpus hasta resolver esto.")
-        sys.exit(1)
-
-    if decoded.strip() != test_text.strip():
-        print(f"\n!!! ALERTA: decode no reconstruye el texto exacto.")
-        print(f"!!! Esperado : {test_text!r}")
-        print(f"!!! Obtenido : {decoded!r}")
-        print("!!! Revisar antes de continuar.")
-        sys.exit(1)
-
-    print("\nOK — tokenizer ByteLevel verificado correctamente. Listo para preprocesar corpus.")
-    print(f"\n(Puedes borrar {sample_path} si quieres liberar espacio, ya no se necesita)")
-
+def sample_docs(root, langs, mb_per_lang):
+    for lang in langs:
+        d = Path(root) / lang
+        total = int((d / "DONE").read_text().split("bytes=")[1].split()[0])
+        p = min(1.0, mb_per_lang * 1e6 / total)
+        n = 0
+        for part in sorted(d.glob("part_*.jsonl")):
+            with open(part, encoding="utf-8") as f:
+                for line in f:
+                    doc = json.loads(line)
+                    if h(doc["id"] + "x") < p:      # sal distinta a la del muestreo de descarga
+                        n += len(doc["text"]); yield doc["text"]
+        print(f"[{lang}] muestra: {n/1e6:.0f} M caracteres", flush=True)
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", default="context/data/raw/wiki")
+    ap.add_argument("--out", default="context/data/vocab")
+    ap.add_argument("--vocab", type=int, default=32000)
+    ap.add_argument("--mb-per-lang", type=float, default=150)
+    a = ap.parse_args()
+
+    tok = Tokenizer(models.BPE(unk_token="<UNK>"))
+    tok.normalizer = normalizers.NFC()
+    tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tok.decoder = decoders.ByteLevel()
+    trainer = trainers.BpeTrainer(vocab_size=a.vocab, special_tokens=SPECIAL, min_frequency=2,
+                                  initial_alphabet=pre_tokenizers.ByteLevel.alphabet(), show_progress=True)
+    tok.train_from_iterator(sample_docs(a.raw, ["en", "es", "pt", "fr"], a.mb_per_lang), trainer=trainer)
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    tok.save(str(Path(a.out) / "tokenizer.json"))
+    print("vocab:", tok.get_vocab_size(), "| ids especiales:", [tok.token_to_id(s) for s in SPECIAL])

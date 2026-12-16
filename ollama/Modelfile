@@ -1,4 +1,4 @@
-FROM /opt/arden/gguf/arden-280m-f16.gguf
+FROM ./gguf/arden-0.3b-f16.gguf
 TEMPLATE """{{ .Prompt }}"""
 PARAMETER stop "<EOS>"
 PARAMETER num_ctx 512

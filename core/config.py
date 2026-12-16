@@ -1,16 +1,11 @@
 """
 ARDEN 1.0 — Master Configuration
-Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
+Copyright 2026 Nex Bridge Solutions LLC — David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
-General purpose bilingual LLM ES/EN — built from scratch with PyTorch.
+ARDEN 1.0 [0.3B] — multilingual LLM ES/EN/PT/FR, built from scratch with PyTorch.
 
-Target hardware profile:
- CPU : x86_64, 4+ cores, 3.0GHz+  (development/prototype)
-    RAM : 32GB minimum for training — 64GB+ recommended
-    GPU : 16GB+ VRAM recommended — 40GB+ for full training
-    Mode: CPU-only supported for development — GPU required for production training
-    Scale: Designed to migrate to multi-GPU or cloud when ready
+Training hardware: 2x NVIDIA T4, fp16, DistributedDataParallel.
 """
 
 from __future__ import annotations
@@ -26,8 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # /opt/arden
 class ModelConfig:
     """
     Transformer ~300M parameters — decoder-only, general purpose.
-    ARDEN 2.0 — optimized for GTX 1660 Super 6GB VRAM.
-
+    
     Parameter breakdown (tie_embeddings=True, con biases y LayerNorm):
       Token embedding : 32_000 x 896   =   28,672,000
       Pos  embedding  :    512 x 896   =      458,752
@@ -70,7 +64,7 @@ class ModelConfig:
 class TrainingConfig:
     """
     Training hyperparameters.
-    Optimized for CPU-only — scales automatically if CUDA is available.
+    Training hyperparameters (the training run uses the tools/train.py arguments).
     """
     batch_size                : int   = 2
     gradient_accumulation_steps: int  = 4
@@ -190,10 +184,10 @@ class ArdenConfig:
     """
     version    : str = "1.0.0"
     model_name : str = "ARDEN"
-    description: str = "General Purpose 0.3B-parameters"
+    description: str = "Multilingual ES/EN/PT/FR 0.3B-parameters"
     copyright  : str = "Copyright 2026 Nex Bridge Solutions LLC"
     license    : str = "Arden Community License v1.0"
-    author     : str = "David Ernesto Arriaga Pineda"
+    author     : str = "David Arriaga"
     contact    : str = "legal@nexbridgesolutions.com"
 
     model     : ModelConfig      = field(default_factory=ModelConfig)

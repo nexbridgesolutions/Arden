@@ -1,10 +1,10 @@
 """
-ARDEN 1.0 — General Purpose Bilingual LLM ES/EN
-Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
+ARDEN 1.0 [0.3B] — Multilingual LLM ES/EN/PT/FR
+Copyright 2026 Nex Bridge Solutions LLC — David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
-Decoder-only Transformer ~0.2B parameters.
-CPU-only (torch.float32). No external dependencies beyond PyTorch.
+Decoder-only Transformer, 299.2M parameters (28 layers, d_model 896).
+No external dependencies beyond PyTorch.
 """
 
 from __future__ import annotations
@@ -78,13 +78,14 @@ class TransformerLayer(nn.Module):
 
 class ArdenModel(nn.Module):
     """
-    ARDEN 1.0 — Decoder-only Transformer ~110M params.
+    ARDEN 1.0 [0.3B] — Decoder-only Transformer, 299.2M params.
     Single objective: Causal Language Modeling (next token prediction).
     """
 
     def __init__(self, config: ModelConfig):
         super().__init__()
         self.config = config
+        self.use_checkpoint = True
 
         # Embeddings
         self.token_emb = nn.Embedding(config.vocab_size, config.d_model)
@@ -147,7 +148,7 @@ class ArdenModel(nn.Module):
             key_padding_mask = attention_mask.eq(0)
 
         for layer in self.layers:
-            if self.training:
+            if self.training and self.use_checkpoint:
                 x = checkpoint(
                     layer, x, attn_mask, key_padding_mask,
                     use_reentrant=False,

@@ -47,3 +47,11 @@ checkpoints/
 # GGUF exportados
 gguf/
 *.gguf
+
+data/raw/
+data/bin/
+data/vocab_tmp/
+.venv/
+
+# Datos y artefactos locales (context/)
+context/

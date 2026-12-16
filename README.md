@@ -4,140 +4,154 @@
 
 ### A multilingual language model built from scratch — ES / EN / PT / FR
 
-**English** | [Español](#)
-
 [![License](https://img.shields.io/badge/License-Arden%20Community%20License%20v1.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11+-green.svg)](https://python.org)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5+-red.svg)](https://pytorch.org)
-[![Parameters](https://img.shields.io/badge/Parameters-280M-orange.svg)]()
-[![Status](https://img.shields.io/badge/Status-Training-yellow.svg)]()
+[![Parameters](https://img.shields.io/badge/Parameters-299M-orange.svg)]()
+[![Status](https://img.shields.io/badge/Status-Pretraining-yellow.svg)]()
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6)
 </div>
 
 ---
 
-The Arden project aims to pretrain a family of multilingual language models **focused on the languages of the Americas** — Spanish, English, Portuguese, and French — **built entirely from scratch in PyTorch** — no pretrained weights, no model forks. The current model, **ARDEN 1.0 (280M parameters)**, is being pretrained on consumer hardware: a single NVIDIA GTX 1660 Super with 6GB of VRAM. 🚀
-- 💚 **Support this project:** [Donate via PayPal](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6) — Donations fund ARDEN AI, our open-source project. They pay for more compute — help us train this AI for you.
+The Arden project pretrains a family of multilingual language models **focused on the languages of the Americas** — Spanish, English, Portuguese, and French — **built entirely from scratch in PyTorch**: no pretrained weights, no model forks.
 
-Over 1 billion people across North, Central, and South America speak these four languages as their first language. Arden was designed from the tokenizer up to serve them — not as an afterthought, but as the core mission.
+The first model of the family is **ARDEN 1.0 [0.3B]** (299.2M parameters), a decoder-only Transformer that is currently being pretrained on two NVIDIA T4 GPUs.
 
-Yes, you read that right — 6GB on a consumer GPU. Arden is proof that you don't need a datacenter to start building language models. The project scales progressively: each phase trains a larger model on better hardware, reusing the same codebase, tokenizer, and corpus pipeline.
+Over 1 billion people across North, Central, and South America speak these four languages as their first language. Arden was designed from the tokenizer up to serve them.
 
-Arden is developed and owned by **[Nex Bridge Solutions LLC](https://nexbridgesolutions.com)** (Arizona, USA), led by **David Ernesto Arriaga Pineda**.
+- 💚 **Support this project:** [Donate via PayPal](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6) — donations pay for more compute.
 
-## News
+Arden is developed and owned by **[Nex Bridge Solutions LLC](https://nexbridgesolutions.com)** (Arizona, USA), led by **David Arriaga**.
 
-- **2026-07**: **Arden 1.0 (280M)** — First public GGUF release. ByteLevel BPE tokenizer, 57k training steps on 23GB proprietary corpus. Available on [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-280M) and Ollama.
-- **2026-06**: Full-parameter training on GTX 1660 Super 6GB started. ByteLevel BPE tokenizer adopted for native llama.cpp/Ollama compatibility.
-- **2026-06**: Migrated training from CPU (Xeon, Dell PowerEdge T110 II) to GPU (GTX 1050 → GTX 1660 Super). ~200x speedup.
-- **2026-06**: Initial release of the Arden architecture, tokenizer, data pipeline and training loop. Licensed under the Arden Community License v1.0.
+## Status
 
-## Releases Schedule
+| Model            | Params | Status                                   |
+|------------------|--------|------------------------------------------|
+| ARDEN 1.0 [0.3B] | 299.2M | 🔄 Pretraining — step ~10.7k of 22,875   |
 
-We will roll out intermediate checkpoints as training progresses, in the spirit of open development.
+Latest measured validation loss: **2.645** (perplexity 14.1) at step 10,500.
 
-**Base models:**
+**Public preview:** an early preview of ARDEN 1.0 [0.3B], taken at about 1% of the planned training, is published by Nex Bridge Solutions LLC on [Hugging Face](https://huggingface.co/nexbridgesolutions). It is a very early checkpoint and not representative of the final model. The full model will be published when pretraining is complete.
 
-| Phase | Checkpoint          | Params | Hardware                        | Status        | Download |
-|-------|---------------------|--------|---------------------------------|---------------|----------|
-| 1     | arden-0.2b-step-50k | 180.7M | GTX 1050 2GB (frozen backbone)  | ✅ Completed  | —        |
-| 2     | arden-1.0-280M      | 280M   | GTX 1660 Super 6GB (full)       | ✅ Released   | [🤗 HF](https://huggingface.co/nexbridgesolutions/Arden-1.0-280M) |
-| 3     | arden-1.0-500M      | ~500M  | GTX 1660 Super 6GB              | 📋 Planned    | —        |
-| 4     | arden-1.1b          | ~1.1B  | 12GB+ VRAM GPU                  | 📋 Planned    | —        |
+## Roadmap
 
-**Chat models:**
+1. **ARDEN 1.0 [0.3B]** — finish pretraining, evaluate, export to GGUF, publish. *(in progress)*
+2. **ARDEN 1.0 chat** — identity and conversational fine-tuning of the 0.3B base.
+3. **ARDEN ~0.5B** — a larger model reusing the same code, tokenizer and corpus pipeline. *(planned)*
+4. **ARDEN ~1.1B** — *(planned, needs more compute)*
 
-| Checkpoint           | Base           | Finetuning                        | Status      |
-|----------------------|----------------|-----------------------------------|-------------|
-| arden-1.0-chat-v0.1  | arden-1.0-280M | Identity + conversational dataset | 📋 Planned  |
+## Model: ARDEN 1.0 [0.3B]
 
+| Setting            | Value                                                                    |
+|--------------------|--------------------------------------------------------------------------|
+| Parameters         | 299,204,864 (299.2M)                                                     |
+| Architecture       | Decoder-only Transformer, pre-LayerNorm, GELU, learned positional embeddings |
+| Layers             | 28                                                                       |
+| Heads              | 14 (head dimension 64)                                                   |
+| Embedding size     | 896                                                                      |
+| Feed-forward size  | 3,584                                                                    |
+| Tied embeddings    | Yes                                                                      |
+| Context length     | 512 tokens                                                               |
+| Tokenizer          | ByteLevel BPE, 32,000 vocab, trained on en/es/pt/fr (equal sample per language) |
+| Special tokens     | `<PAD> <UNK> <BOS> <EOS> <MASK> <USER> <ASSISTANT> <SYSTEM>`            |
+| Attention          | PyTorch `scaled_dot_product_attention` (causal)                          |
 
-## Potential Use Cases
+## Training details
 
-Small multilingual models are useful for many applications:
+| Setting              | Value                                                                       |
+|----------------------|-----------------------------------------------------------------------------|
+| Objective            | Causal language modeling (next-token prediction)                            |
+| Corpus               | Proprietary prepared corpus of Nex Bridge Solutions LLC (text sourced from Wikipedia), ~11.3 GB across EN / ES / PT / FR (~2.8 GB each) |
+| Tokenized size       | 2.596B training tokens (5,070,125 blocks of 512 tokens) + validation split  |
+| Planned training     | 2.31 epochs = 22,875 steps ≈ 6.0B tokens                                    |
+| Batch size           | 512 sequences × 512 tokens = 262,144 tokens per step (8 per GPU × 2 GPUs × 32 accumulation steps) |
+| Optimizer            | AdamW (β = 0.9 / 0.95, weight decay 0.1), gradient clipping 1.0            |
+| Learning rate        | 4e-4 peak, cosine decay to 4e-5, 1,000 warmup steps                         |
+| Precision            | fp16 mixed precision with GradScaler                                        |
+| Dropout              | 0.0                                                                         |
+| Hardware             | 2× NVIDIA T4, DistributedDataParallel                              |
+| Throughput           | ~12,500 tokens/s, ~12 GB peak VRAM per GPU                                  |
+| Checkpointing        | Every 30 minutes, automatic resume across sessions (~9 h per session)       |
 
-- **Local, private text generation** in Spanish and English — no internet connection, no data leaving your machine.
-- **Deployment on modest hardware** — runs entirely on CPU via llama.cpp; a 4-bit quantized Arden 1.0 weighs roughly 160MB.
-- **A reference codebase** for anyone who wants to pretrain a language model from scratch in pure PyTorch — without diving into Megatron-LM, FSDP or multi-node complexity. Every component (attention, tokenizer, training loop, data pipeline) is readable in a single afternoon.
-- **A foundation for the Americas** — Arden treats Spanish, Portuguese, English and French as first-class languages, built to serve over 1 billion people across North, Central, and South America.
-
-## Training Details
-
-| Setting               | Description                                                                  |
-|-----------------------|------------------------------------------------------------------------------|
-| Parameters            | 308,585,984 (280M)                                                           |
-| Architecture          | Decoder-only Transformer (GPT-style), pre-LayerNorm, GELU                   |
-| Model Size            | Layers: 26, Heads: 14, Embedding Size: 896, Intermediate Size: 3584         |
-| Tied Embeddings       | Yes                                                                          |
-| Sequence Length       | 512                                                                          |
-| Tokenizer             | ByteLevel BPE, 32,000 vocab, proprietary corpus                             |
-| Batch Size            | 1 × 8 gradient accumulation (effective batch 8)                             |
-| Learning Rate         | 3e-4, cosine decay with 1,000 warmup steps                                  |
-| Training Data         | arden_corpus_v1 (proprietary, ~23GB, curated by Nex Bridge Solutions LLC)   |
-| Combined Dataset Size | ~23GB — 50 shards, 512 token chunks                                         |
-| Precision             | float32 (AMP-ready), F16 GGUF export                                        |
-| Hardware              | 1× NVIDIA GTX 1660 Super 6GB                                                |
-| Checkpointing         | Time-based (every 4h) + best-model on every eval, automatic resume          |
-
-### Training strategy: full-parameter training
-
-Arden 1.0 (280M) is trained with all parameters active from the start on the GTX 1660 Super 6GB. Earlier phases on the GTX 1050 2GB used progressive unfreezing due to VRAM constraints — that constraint no longer applies at this stage.
-
-The codebase supports CPU-only training, single-GPU CUDA training with AMP, streaming datasets (train on corpora larger than RAM), and automatic resume from the most recent checkpoint.
-
-## Project Structure
+## Project structure
 
 ```
 arden/
 ├── core/
-│   ├── attention.py         # Multi-head self-attention
-│   ├── config.py            # Master configuration (model / training / data)
+│   ├── attention.py         # Multi-head self-attention (SDPA)
+│   ├── config.py            # Model / training / data configuration
 │   ├── model.py             # ArdenModel — decoder-only Transformer
 │   └── tokenizer.py         # ByteLevel BPE tokenizer ES/EN/PT/FR
-├── data/
-│   └── preprocessor.py      # Tokenization & train/val/test splits
 ├── tools/
-│   ├── arden_to_gguf.py     # PyTorch → GGUF converter
-│   ├── train_tokenizer.py   # ByteLevel BPE tokenizer training
-│   └── inject_identity.py   # Identity corpus injection
+│   ├── train_tokenizer.py   # Train the 32k ByteLevel BPE tokenizer
+│   ├── tokenize_corpus.py   # Corpus → train.bin / val.bin (uint16)
+│   ├── train.py             # Pretraining loop (DDP, fp16, resume)
+│   ├── command.py           # CLI text generation
+│   └── arden_to_gguf.py     # PyTorch → GGUF converter
+├── Documentation/
+│   └── HowToTrain.md        # Step-by-step training guide (Debian + 6 GB NVIDIA GPU)
 ├── ollama/
 │   └── Modelfile            # Ollama model definition
-├── train.py                 # Training loop (resume, AMP)
-├── test_arden.py            # Quick inference sanity check
 └── LICENSE                  # Arden Community License v1.0
 ```
 
 ## Pretrain
 
+A complete step-by-step guide for Debian Linux with a 6 GB NVIDIA GPU is in [Documentation/HowToTrain.md](Documentation/HowToTrain.md). In short:
+
 ```bash
 # 1. Environment
 python3 -m venv venv && source venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cu121
-pip install tokenizers datasets psutil gguf
+pip install tokenizers numpy gguf
 
-# 2. Train the tokenizer
+# 2. Train the tokenizer (you must provide your own corpus, see "Training data")
 python3 tools/train_tokenizer.py
 
-# 3. Prepare the corpus
-python3 data/preprocessor.py
+# 3. Tokenize the corpus, then build the balanced train.bin / val.bin
+python3 tools/tokenize_corpus.py tokenize
+python3 tools/tokenize_corpus.py build
 
 # 4. Train (resumes automatically from the latest checkpoint)
-python3 train.py
-
-# 5. Export to GGUF
-python3 tools/arden_to_gguf.py \
-    --checkpoint checkpoints/best_model.pt \
-    --tokenizer data/vocab/tokenizer.json \
-    --tokenizer-meta data/vocab/tokenizer_meta.json \
-    --outfile gguf/arden-280m-f16.gguf \
-    --ftype f16
+torchrun --nproc_per_node=2 tools/train.py
 ```
 
-## Run with Ollama
+**Requirements for training**
+- NVIDIA GPU(s) with CUDA (the training script does not run on CPU). The official run uses 2× T4 (16 GB), with ~12 GB of VRAM per GPU at the default `--micro-bs 8`.
+- With less memory, lower `--micro-bs` (e.g. 4, 2 or 1) and/or add `--grad-ckpt`. The global batch stays 512 sequences; `--global-seqs` must be a multiple of `--micro-bs` × number of GPUs. For one GPU use `--nproc_per_node=1`.
+- A corpus large enough for the 32,000-token vocabulary and for the validation split (`--val-mtokens`, default 5M tokens per language; lower it only for small tests).
+- Training runs until it completes `--epochs` (default 2.31) and can be interrupted and relaunched with the same command: it resumes from `ckpt/last.pt`.
+
+### Training data
+
+The corpus used to train ARDEN 1.0 [0.3B] is the property of Nex Bridge Solutions LLC. **It is not distributed, and we do not provide it or instructions to obtain it** (see section 11 of the [LICENSE](LICENSE)). To use the training code, bring your own corpus, for which you are responsible for holding the rights. Nex Bridge Solutions LLC is not responsible for models trained on corpora used without the proper license. The tools expect, per language (`en`, `es`, `pt`, `fr`), JSON Lines files named `part_*.jsonl` with `id` and `text` fields, plus a `DONE` file with the total size (`bytes=<n>`), under `context/data/raw/wiki/<lang>/` by default (configurable with `--raw`).
+
+The training script saves `ckpt/last.pt` and, when training completes, `ckpt/arden_1_0_final_fp16.pt`.
+
+## Generate text
 
 ```bash
-ollama run nexbridgesolutions/arden-1.0
+python3 tools/command.py "Once upon a time, in a small village," --ckpt ckpt/last.pt
 ```
+
+## GGUF / Ollama
+
+After pretraining finishes (not yet validated on the final weights):
+
+```bash
+python3 tools/arden_to_gguf.py \
+    --checkpoint ckpt/arden_1_0_final_fp16.pt \
+    --tokenizer context/data/vocab/tokenizer.json \
+    --outfile gguf/arden-0.3b-f16.gguf \
+    --ftype f16
+
+ollama create arden -f ollama/Modelfile
+```
+
+## Official release and responsibility
+
+The only model Nex Bridge Solutions LLC is responsible for is the official ARDEN model published by the company on Hugging Face through its official channels ([huggingface.co/nexbridgesolutions](https://huggingface.co/nexbridgesolutions)). Any other model, including those trained or derived by third parties with this code, is outside that responsibility. This includes fine-tuning: the company is not responsible for fine-tuned models, the data used to fine-tune them, or their results (see section 12 of the [LICENSE](LICENSE)).
 
 ## License
 
@@ -152,36 +166,30 @@ For commercial licensing: **legal@nexbridgesolutions.com**
 
 ## TODO
 
-This project is under active development. Community feedback is highly appreciated.
-
 - [x] Architecture, tokenizer and data pipeline from scratch
-- [x] CPU and single-GPU CUDA training with automatic resume
-- [x] ByteLevel BPE tokenizer (llama.cpp/Ollama compatible)
-- [x] Proprietary multilingual corpus (arden_corpus_v1, ~23GB)
-- [x] Complete Phase 1 training (50k steps, GTX 1050)
-- [x] Full-parameter training on GTX 1660 Super 6GB
-- [x] Identity corpus injection
-- [x] GGUF conversion for Ollama / llama.cpp
-- [x] Hugging Face publication
-- [ ] Arden 1.0 full training completion (target: 2027)
-- [ ] Arden 1.0-500M
-- [ ] Arden 1.1B
+- [x] Proprietary multilingual corpus (EN / ES / PT / FR) prepared and tokenized
+- [x] Multi-GPU (DDP, fp16) training with automatic resume
+- [ ] ARDEN 1.0 [0.3B] pretraining complete (22,875 steps)
+- [ ] Evaluation (perplexity per language, generation tests)
+- [ ] GGUF conversion and Ollama / llama.cpp validation
+- [ ] Public release of weights
 - [ ] Chat fine-tuning
-- [ ] Evaluation on multilingual benchmarks
+- [ ] ARDEN ~0.5B
+- [ ] ARDEN ~1.1B
 
-## Frequently Asked Questions
+## Frequently asked questions
 
-#### 1. Why train such a small model on such modest hardware?
+#### 1. Why train a small model?
 
-Because the alternative was not training at all. Arden is built in Central America, self-funded, with no institutional backing — and we believe the barrier to entry for language model research should be a $100 used GPU, not a GPU cluster. Every optimization in this codebase (streaming datasets, time-based checkpointing for unreliable power, ByteLevel tokenizer for native Ollama compatibility) exists because it had to.
+Because the barrier to entry for language model research should be a few GPU-hours, not a GPU cluster. Arden is built in Central America, self-funded, with no institutional backing. A 0.3B model can be pretrained, understood and run on modest hardware, and it proves the pipeline before scaling up.
 
 #### 2. Is Arden competitive with TinyLlama / Qwen / Gemma?
 
-Not yet, and we won't pretend otherwise. Those models were trained on trillions of tokens with hundreds of GPUs. Arden's value is different: a fully owned, fully transparent, multilingual-first model with a readable codebase, growing in public — checkpoint by checkpoint.
+No, and it does not try to be yet. Those models were trained on trillions of tokens. Arden 1.0 [0.3B] sees about 6 billion tokens. Its value is a fully owned, fully transparent, multilingual-first model with a readable codebase.
 
 #### 3. Why ES/EN/PT/FR?
 
-These are the four dominant languages of the Americas. Over 1 billion people across North, Central, and South America speak Spanish, English, Portuguese, or French as their first language. Most small open models treat these languages — especially Spanish and Portuguese — as secondary. Arden was designed multilingual from the tokenizer up, with America as its primary focus.
+These are the four dominant languages of the Americas. Most small open models treat Spanish and Portuguese as secondary. Arden was designed multilingual from the tokenizer up, with the Americas as its primary focus.
 
 ## About
 
@@ -189,18 +197,15 @@ These are the four dominant languages of the Americas. Over 1 billion people acr
 
 - 🌐 [nexbridgesolutions.com](https://nexbridgesolutions.com)
 - 📧 sales@nexbridgesolutions.com
-- 🤗 [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-280M)
-- Donations:  https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6
+- Donations: https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6
 
 ## Citation
 
-If you find this work valuable:
-
 ```bibtex
-@misc{arriagapineda2027arden,
-  title  = {Arden: A Multilingual Language Model Built From Scratch on Consumer Hardware},
+@misc{arden2026,
+  title  = {Arden: A Multilingual Language Model Built From Scratch},
   author = {Nex Bridge Solutions LLC},
-  year   = {2027},
+  year   = {2026},
   url    = {https://github.com/nexbridgesolutions/Arden}
 }
 ```
@@ -209,8 +214,6 @@ If you find this work valuable:
 
 <div align="center">
 
-**Copyright 2026-2051 Nex Bridge Solutions LLC**
-
-*"Building AI from scratch, one token at a time."*
+**Copyright 2026 Nex Bridge Solutions LLC**
 
 </div>

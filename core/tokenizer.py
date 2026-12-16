@@ -1,20 +1,13 @@
 """
-ARDEN 1.5 — Bilingual BPE Tokenizer ES/EN/PT/FR (ByteLevel)
-Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
+ARDEN 1.0 — Multilingual BPE Tokenizer ES/EN/PT/FR (ByteLevel)
+Copyright 2026 Nex Bridge Solutions LLC — David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
-Version modificada de core/tokenizer.py (Arden v1) para ser compatible
-con exportacion GGUF/Ollama (arquitectura gpt2 en llama.cpp).
-
-UNICO CAMBIO DE FONDO respecto al original: pre_tokenizer Whitespace ->
-ByteLevel, y se agrega un decoder ByteLevel explicito (v1 no tenia
-ninguno). Esto preserva la informacion de espacios dentro de los propios
+Tokenizador ByteLevel BPE, compatible con exportacion GGUF/Ollama
+(arquitectura gpt2 en llama.cpp). Usa pre_tokenizer ByteLevel y un decoder
+ByteLevel explicito. Esto preserva la informacion de espacios dentro de los propios
 tokens (prefijo Ġ), que es lo que el detokenizer en C++ de llama.cpp
 espera para reconstruir texto correctamente.
-
-Todo el resto de la interfaz publica (metodos, firmas, IDs especiales,
-save/load) permanece IDENTICO al original, para no romper codigo que
-ya depende de ArdenTokenizer (ej. ArdenPreprocessor).
 
 Special tokens:
   <PAD> <UNK> <BOS> <EOS> <MASK>
@@ -64,10 +57,10 @@ class ArdenTokenizer:
     Training:
         tok = ArdenTokenizer(vocab_size=32_000)
         tok.train(files=["data/corpus_es.txt", "data/corpus_en.txt"])
-        tok.save("data/vocab/")
+        tok.save("context/data/vocab/")
 
     Inference:
-        tok = ArdenTokenizer.load("data/vocab/")
+        tok = ArdenTokenizer.load("context/data/vocab/")
         ids = tok.encode("Hola mundo, hello world")
         text = tok.decode(ids)
     """

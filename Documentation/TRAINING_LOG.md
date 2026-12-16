@@ -21,7 +21,7 @@ To our knowledge, this rotating variant — applied to from-scratch
 pretraining under a 2GB memory budget — has not been previously
 documented. Results, positive or negative, are recorded here.
 
-— David Ernesto Arriaga Pineda, Nex Bridge Solutions LLC, 2026
+— David Arriaga, Nex Bridge Solutions LLC, 2026
 
 ---
 
@@ -488,4 +488,4 @@ training thesis, and whether 10 concurrent small models genuinely
 outperform one larger model trained conventionally with the same
 aggregate hardware, remains to be tested.
  
-— David Ernesto Arriaga Pineda, Nex Bridge Solutions LLC, 2026
+— David Arriaga, Nex Bridge Solutions LLC, 2026

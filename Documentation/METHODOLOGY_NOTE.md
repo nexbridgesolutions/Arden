@@ -1,4 +1,5 @@
 # Arden — Experimental Methodology Note
+- David Arriaga, Arizona, USA
 
 **To be appended to TRAINING_LOG.md**
 
@@ -64,7 +65,7 @@ memory budget with *rotating, re-freezing* windows. If prior work
 exists, this note should be read as an independent reproduction rather
 than a first.
 
-— David Ernesto Arriaga Pineda
+— David Arriaga
 Nex Bridge Solutions LLC, 2026
 
 ---

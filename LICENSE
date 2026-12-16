@@ -18,9 +18,13 @@ or any Derivative Work.
 
 "Licensor" means Nex Bridge Solutions LLC, the copyright owner of Arden.
 
-"Arden" means the Arden 1.0 large language model, weights, architecture,
-tokenizer, training code, and associated documentation made available
-under this License.
+"Arden" means the ARDEN 1.0 [0.3B] language model (a decoder-only
+Transformer of 299.2 million parameters, 28 layers, 32,000-token
+ByteLevel BPE vocabulary, trained from scratch on English, Spanish,
+Portuguese and French text), its weights, architecture, tokenizer,
+training code, and associated documentation made available under this
+License, as well as later models of the Arden family released by the
+Licensor under this License.
 
 "Derivative Work" means any work based on or derived from Arden,
 including fine-tuned models, quantized versions, merged models, or
@@ -107,6 +111,45 @@ Arden in Your possession.
 ------------------
 This License shall be governed by the laws of the State of Arizona,
 United States of America, without regard to conflict of law provisions.
+
+11. TRAINING DATA
+------------------
+(a) Nex Bridge Solutions LLC does not provide, distribute, host, sell
+    or license the corpus used to train Arden, and does not provide
+    instructions, scripts, links or any other means of obtaining it.
+(b) The prepared corpus (selected, filtered, balanced and tokenized
+    text) is the exclusive property of Nex Bridge Solutions LLC,
+    Arizona, USA. It is not offered free of charge, and nothing in
+    this License grants any right to it.
+(c) The training code included with Arden requires a text corpus as
+    input. Each person who wishes to train or reproduce the training
+    of a model must obtain their own corpus and is solely responsible
+    for having the legal right to use it.
+(d) The original third-party texts from which any corpus is built
+    remain subject to their own licenses and terms of use.
+(e) Nex Bridge Solutions LLC is not responsible or liable for any
+    model trained with Arden's training code, or any Derivative Work,
+    on a corpus for which the person who trained it lacks the proper
+    license or rights. Training, and the legality of the data used in
+    it, is the sole responsibility of the person who performs it.
+
+12. SCOPE OF RESPONSIBILITY
+----------------------------
+Without limiting sections 7 and 8, the only model for which Nex Bridge
+Solutions LLC assumes any responsibility is the official ARDEN model
+published by Nex Bridge Solutions LLC on Hugging Face through its own
+official channels. Nex Bridge Solutions LLC assumes no responsibility
+for any other model, including any model trained, fine-tuned, merged,
+quantized, converted or otherwise derived by third parties, even if it
+was made with Arden's code, weights, architecture or tokenizer, or is
+presented under the name "Arden".
+
+In particular, Nex Bridge Solutions LLC is not responsible for any
+fine-tuning of Arden or of any Derivative Work, for the data used in
+that fine-tuning, or for the results, outputs or behavior of the
+resulting model. Fine-tuning, the legality and quality of its data,
+and its results are the sole responsibility of the person who performs
+it.
 
 ---
 "Arden" is a trademark of Nex Bridge Solutions LLC.

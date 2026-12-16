@@ -1,6 +1,6 @@
 """
-ARDEN 0.2B — Query CLI (single-shot)
-Copyright 2026 Nex Bridge Solutions LLC — David Ernesto Arriaga Pineda
+ARDEN 1.0 — Query CLI (single-shot)
+Copyright 2026 Nex Bridge Solutions LLC — David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
 Single-prompt text generation against ARDEN, via command line.
@@ -8,8 +8,7 @@ Single-prompt text generation against ARDEN, via command line.
 Usage:
     python3 command.py "Once upon a time, in a small village,"
 
-Unlike ARDENWARD (which CLASSIFIES security events), ARDEN is a
-general-purpose LLM that CONTINUES text. This script takes the prompt,
+ARDEN is a language model that CONTINUES text. This script takes the prompt,
 tokenizes it, and generates the continuation token by token.
 
 Loads the model on each invocation — it is not a persistent service.
@@ -19,11 +18,11 @@ For real volume, a long-running service is preferable (see roadmap).
 import sys
 import argparse
 import torch
-sys.path.insert(0, '/opt/arden')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.config import ArdenConfig
 from core.model import ArdenModel
 from core.tokenizer import ArdenTokenizer
-from pathlib import Path
 
 
 def generate(model, tokenizer, prompt: str,
@@ -71,7 +70,7 @@ def generate(model, tokenizer, prompt: str,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ARDEN 0.2B — generación single-shot por CLI")
+        description="ARDEN 1.0 — generación single-shot por CLI")
     parser.add_argument("prompt", nargs="+",
                         help="Texto inicial a continuar")
     parser.add_argument("--tokens", type=int, default=60,
@@ -82,15 +81,18 @@ def main():
                         help="Top-k para el sampling (default 40)")
     parser.add_argument("--reppen", type=float, default=1.3,
                         help="Penalización por repetición (default 1.3)")
+    parser.add_argument("--vocab", type=str,
+                        default="context/data/vocab",
+                        help="Directorio del tokenizer")
     parser.add_argument("--ckpt", type=str,
-                        default="/opt/arden/checkpoints/best_model.pt",
+                        default="context/ckpt/last.pt",
                         help="Ruta al checkpoint")
     args = parser.parse_args()
 
     prompt = " ".join(args.prompt)
 
     cfg       = ArdenConfig()
-    vocab_dir = Path('/opt/arden/data/vocab')
+    vocab_dir = Path(args.vocab)
     ckpt_path = Path(args.ckpt)
 
     print("Cargando tokenizer...")
@@ -99,7 +101,7 @@ def main():
     print("Cargando modelo...")
     model = ArdenModel(cfg.model)
     ckpt  = torch.load(ckpt_path, map_location='cpu', weights_only=True)
-    model.load_state_dict(ckpt['model_state'])
+    model.load_state_dict(ckpt['model'])
     model.eval()
 
     print(f"Parámetros: {model.num_parameters():,}\n")

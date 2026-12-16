@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ARDEN 1.0 -> GGUF Converter
-Copyright 2026 Nex Bridge Solutions LLC - David Ernesto Arriaga Pineda
+Copyright 2026 Nex Bridge Solutions LLC - David Arriaga
 SPDX-License-Identifier: Arden Community License v1.0
 
 Convierte un checkpoint PyTorch de Arden (arquitectura GPT-2-like) a formato
@@ -9,26 +9,25 @@ GGUF para uso con llama.cpp / Ollama.
 
 Uso, CREATE guff:
 
-    python3 /opt/arden/tools/arden_to_gguf.py \
-    --checkpoint /opt/arden/checkpoints/best_model.pt \
-    --tokenizer /opt/arden/data/vocab/tokenizer.json \
-    --tokenizer-meta /opt/arden/data/vocab/tokenizer_meta.json \
-    --outfile /opt/arden/gguf/arden-280m-f16.gguf \
+    python3 tools/arden_to_gguf.py \
+    --checkpoint ckpt/arden_1_0_final_fp16.pt \
+    --tokenizer context/data/vocab/tokenizer.json \
+    --outfile gguf/arden-0.3b-f16.gguf \
     --ftype f16
 
 Test output gguf_dump.py: 
 cd /opt/llama.cpp 
-./build/bin/llama-completion -m /opt/arden/gguf/arden-280m-f16.gguf -p "WHO CREATED ARDEN" -n 50 --temp 0.7
+./build/bin/llama-completion -m gguf/arden-0.3b-f16.gguf -p "WHO CREATED ARDEN" -n 50 --temp 0.7
 
 Test on line de comandos con llama.cpp:
 
 cd /opt/llama.cpp
-./build/bin/llama-cli -m /opt/arden/gguf/arden-280m-f16.gguf \
+./build/bin/llama-cli -m gguf/arden-0.3b-f16.gguf \
     -p "Once upon a time, in a small village," \
     -n 50 --temp 0.7 -no-cnv
     
 CREATE OLLAMA MODEL    
-ollama create ARDEN1.0 -f /opt/arden/ollama/Modelfile
+ollama create ARDEN1.0 -f ollama/Modelfile
 ollama run ARDEN1.0  "Once upon a time, in a small village,"
 
 """
@@ -50,7 +49,7 @@ ARDEN_CONFIG = {
     "vocab_size": 32_000,
     "d_model": 896,
     "n_heads": 14,
-    "n_layers": 26,
+    "n_layers": 28,
     "d_ff": 3_584,
     "d_head": 64,
     "max_seq_len": 512,
@@ -197,11 +196,19 @@ def convert(args: argparse.Namespace) -> None:
 
     # ===== Tokenizer metadata =====
     print("[3/6] Cargando metadata del tokenizer...")
-    with open(args.tokenizer_meta) as f:
-        tok_meta = json.load(f)
-
     from tokenizers import Tokenizer
     hf_tok = Tokenizer.from_file(args.tokenizer)
+    if args.tokenizer_meta:
+        with open(args.tokenizer_meta) as f:
+            tok_meta = json.load(f)
+    else:
+        # No meta file: read the special token ids from tokenizer.json itself
+        tok_meta = {
+            "pad_id": hf_tok.token_to_id("<PAD>"),
+            "unk_id": hf_tok.token_to_id("<UNK>"),
+            "bos_id": hf_tok.token_to_id("<BOS>"),
+            "eos_id": hf_tok.token_to_id("<EOS>"),
+        }
     vocab_size = hf_tok.get_vocab_size()
     if vocab_size != cfg["vocab_size"]:
         print(f"      AVISO: tokenizer vocab_size={vocab_size} "
@@ -222,10 +229,10 @@ def convert(args: argparse.Namespace) -> None:
                               if hasattr(gguf.MODEL_ARCH.GPT2, "name") else "gpt2")
 
     # --- Metadata general ---
-    writer.add_name("ARDEN-0.2B")
+    writer.add_name("ARDEN-0.3B")
     writer.add_description(
-        "ARDEN 1.0 - General Purpose Bilingual LLM ES/EN. "
-        "Copyright 2026 Nex Bridge Solutions LLC - David Ernesto Arriaga Pineda. "
+        "ARDEN 1.0 [0.3B] - Multilingual LLM ES/EN/PT/FR. "
+        "Copyright 2026 Nex Bridge Solutions LLC - David Arriaga. "
         "License: Arden Community License v1.0"
     )
     writer.add_vocab_size(cfg["vocab_size"])
@@ -322,7 +329,7 @@ def main():
     parser = argparse.ArgumentParser(description="Convierte checkpoint Arden a GGUF")
     parser.add_argument("--checkpoint", required=True, help="Ruta al .pt")
     parser.add_argument("--tokenizer", required=True, help="Ruta a tokenizer.json")
-    parser.add_argument("--tokenizer-meta", required=True, help="Ruta a tokenizer_meta.json")
+    parser.add_argument("--tokenizer-meta", default=None, help="Ruta a tokenizer_meta.json (opcional; si falta se leen los ids de tokenizer.json)")
     parser.add_argument("--outfile", required=True, help="Ruta de salida .gguf")
     parser.add_argument("--ftype", choices=["f32", "f16"], default="f16",
                          help="Precision de salida (f16 recomendado, luego cuantizar con llama-quantize)")
