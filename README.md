@@ -191,6 +191,14 @@ No, and it does not try to be yet. Those models were trained on trillions of tok
 
 These are the four dominant languages of the Americas. Most small open models treat Spanish and Portuguese as secondary. Arden was designed multilingual from the tokenizer up, with the Americas as its primary focus.
 
+## Contact and services
+
+Do you want to buy the prepared corpus, get support with training, fine-tune a model, or need another related service? Contact Nex Bridge Solutions LLC:
+
+- 📧 support@nexbridgesolution.com
+- 📞 +1 (480) 535-0501
+- 🗣️ We speak English and Spanish.
+
 ## About
 
 **Arden** is developed and owned by **Nex Bridge Solutions LLC** (Arizona, USA).

@@ -114,13 +114,16 @@ United States of America, without regard to conflict of law provisions.
 
 11. TRAINING DATA
 ------------------
-(a) Nex Bridge Solutions LLC does not provide, distribute, host, sell
-    or license the corpus used to train Arden, and does not provide
-    instructions, scripts, links or any other means of obtaining it.
+(a) Nex Bridge Solutions LLC does not publicly provide, distribute or
+    host the corpus used to train Arden, and does not provide
+    instructions, scripts, links or any other means of obtaining the
+    sources from which it was built.
 (b) The prepared corpus (selected, filtered, balanced and tokenized
     text) is the exclusive property of Nex Bridge Solutions LLC,
     Arizona, USA. It is not offered free of charge, and nothing in
-    this License grants any right to it.
+    this License grants any right to it. Its acquisition or licensing,
+    if any, is only possible through a separate written commercial
+    agreement (see section 13).
 (c) The training code included with Arden requires a text corpus as
     input. Each person who wishes to train or reproduce the training
     of a model must obtain their own corpus and is solely responsible
@@ -150,6 +153,16 @@ that fine-tuning, or for the results, outputs or behavior of the
 resulting model. Fine-tuning, the legality and quality of its data,
 and its results are the sole responsibility of the person who performs
 it.
+
+13. CONTACT
+-----------
+For commercial licenses, hosting agreements, acquisition of the
+prepared corpus, training support, fine-tuning and other related
+services, contact Nex Bridge Solutions LLC:
+
+  Email: support@nexbridgesolution.com
+  Phone: +1 (480) 535-0501
+  Languages: English and Spanish
 
 ---
 "Arden" is a trademark of Nex Bridge Solutions LLC.

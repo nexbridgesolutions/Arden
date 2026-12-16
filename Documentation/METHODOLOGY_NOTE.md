@@ -157,3 +157,13 @@ running both conditions:
   (2) full unfreeze after rotating warm-up  [experiment]
 
 Until both are measured, no percentage is claimed.
+
+---
+
+## Contact
+
+If you are interested in buying the prepared corpus files, or need support to help with training, fine-tuning or any other related service, contact Nex Bridge Solutions LLC:
+
+- Email: support@nexbridgesolution.com
+- Phone: +1 (480) 535-0501
+- We speak English and Spanish.

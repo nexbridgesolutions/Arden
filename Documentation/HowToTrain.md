@@ -205,6 +205,10 @@ You can then use the file with llama.cpp or Ollama (`ollama create arden -f olla
 | Loss becomes `nan` or jumps up | Stop, go back to the last good checkpoint and do not change the learning-rate settings |
 | Training stopped by itself after 10.5 hours | This is expected. Run the same command again to resume |
 
+## Need help?
+
+If you want to buy the prepared corpus, need support with training, fine-tuning or any other related service, contact Nex Bridge Solutions LLC at **support@nexbridgesolution.com** or by phone at **+1 (480) 535-0501**. We speak English and Spanish.
+
 ## Responsibility
 
 You are responsible for the corpus you use and for any model you train. Nex Bridge Solutions LLC is only responsible for the official ARDEN model it publishes on Hugging Face. See sections 11 and 12 of the [LICENSE](../LICENSE).
