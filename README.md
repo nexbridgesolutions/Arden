@@ -8,7 +8,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-green.svg)](https://python.org)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5+-red.svg)](https://pytorch.org)
 [![Parameters](https://img.shields.io/badge/Parameters-299M-orange.svg)]()
-[![Status](https://img.shields.io/badge/Status-Pretraining-yellow.svg)]()
+[![Status](https://img.shields.io/badge/Status-Released-brightgreen.svg)](https://huggingface.co/nexbridgesolutions/Arden-1.0-0.3B)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate/?hosted_button_id=JCD9TVF8KLDA6)
 </div>
 
@@ -16,7 +16,7 @@
 
 The Arden project pretrains a family of multilingual language models **focused on the languages of the Americas** — Spanish, English, Portuguese, and French — **built entirely from scratch in PyTorch**: no pretrained weights, no model forks.
 
-The first model of the family is **ARDEN 1.0 [0.3B]** (299.2M parameters), a decoder-only Transformer that is currently being pretrained on two NVIDIA T4 GPUs.
+The first model of the family is **ARDEN 1.0 [0.3B]** (299.2M parameters), a decoder-only Transformer pretrained on two NVIDIA T4 GPUs.
 
 Over 1 billion people across North, Central, and South America speak these four languages as their first language. Arden was designed from the tokenizer up to serve them.
 
@@ -28,15 +28,15 @@ Arden is developed and owned by **[Nex Bridge Solutions LLC](https://nexbridgeso
 
 | Model            | Params | Status                                   |
 |------------------|--------|------------------------------------------|
-| ARDEN 1.0 [0.3B] | 299.2M | 🔄 Pretraining — step ~10.7k of 22,875   |
+| ARDEN 1.0 [0.3B] | 299.2M | ✅ Pretrained (22,875 steps) and released |
 
-Latest measured validation loss: **2.645** (perplexity 14.1) at step 10,500.
+Final validation loss: **2.4638** (perplexity 11.7) at step 22,875.
 
-**Public preview:** an early preview of ARDEN 1.0 [0.3B], taken at about 1% of the planned training, is published by Nex Bridge Solutions LLC on [Hugging Face](https://huggingface.co/nexbridgesolutions). It is a very early checkpoint and not representative of the final model. The full model will be published when pretraining is complete.
+**Download:** ARDEN 1.0 [0.3B] is published by Nex Bridge Solutions LLC on [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-0.3B) in GGUF format (F16 and Q8_0). It is the only version 1.0 model of the project. It is a base model: it continues text, it is not a chat assistant, and it can state wrong facts.
 
 ## Roadmap
 
-1. **ARDEN 1.0 [0.3B]** — finish pretraining, evaluate, export to GGUF, publish. *(in progress)*
+1. **ARDEN 1.0 [0.3B]** — pretraining, GGUF export and publication. *(done; per-language evaluation pending)*
 2. **ARDEN 1.0 chat** — identity and conversational fine-tuning of the 0.3B base.
 3. **ARDEN ~0.5B** — a larger model reusing the same code, tokenizer and corpus pipeline. *(planned)*
 4. **ARDEN ~1.1B** — *(planned, needs more compute)*
@@ -64,7 +64,7 @@ Latest measured validation loss: **2.645** (perplexity 14.1) at step 10,500.
 | Objective            | Causal language modeling (next-token prediction)                            |
 | Corpus               | Proprietary prepared corpus of Nex Bridge Solutions LLC (text sourced from Wikipedia), ~11.3 GB across EN / ES / PT / FR (~2.8 GB each) |
 | Tokenized size       | 2.596B training tokens (5,070,125 blocks of 512 tokens) + validation split  |
-| Planned training     | 2.31 epochs = 22,875 steps ≈ 6.0B tokens                                    |
+| Training length      | 2.31 epochs = 22,875 steps ≈ 6.0B tokens                                    |
 | Batch size           | 512 sequences × 512 tokens = 262,144 tokens per step (8 per GPU × 2 GPUs × 32 accumulation steps) |
 | Optimizer            | AdamW (β = 0.9 / 0.95, weight decay 0.1), gradient clipping 1.0            |
 | Learning rate        | 4e-4 peak, cosine decay to 4e-5, 1,000 warmup steps                         |
@@ -137,7 +137,7 @@ python3 tools/command.py "Once upon a time, in a small village," --ckpt ckpt/las
 
 ## GGUF / Ollama
 
-After pretraining finishes (not yet validated on the final weights):
+Ready-made GGUF files are on [Hugging Face](https://huggingface.co/nexbridgesolutions/Arden-1.0-0.3B). To convert your own checkpoint:
 
 ```bash
 python3 tools/arden_to_gguf.py \
@@ -169,10 +169,11 @@ For commercial licensing: **legal@nexbridgesolutions.com**
 - [x] Architecture, tokenizer and data pipeline from scratch
 - [x] Proprietary multilingual corpus (EN / ES / PT / FR) prepared and tokenized
 - [x] Multi-GPU (DDP, fp16) training with automatic resume
-- [ ] ARDEN 1.0 [0.3B] pretraining complete (22,875 steps)
+- [x] ARDEN 1.0 [0.3B] pretraining complete (22,875 steps)
 - [ ] Evaluation (perplexity per language, generation tests)
-- [ ] GGUF conversion and Ollama / llama.cpp validation
-- [ ] Public release of weights
+- [x] GGUF conversion and Ollama smoke test
+- [ ] llama.cpp validation
+- [x] Public release of weights
 - [ ] Chat fine-tuning
 - [ ] ARDEN ~0.5B
 - [ ] ARDEN ~1.1B

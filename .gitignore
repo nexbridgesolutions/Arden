@@ -55,3 +55,10 @@ data/vocab_tmp/
 
 # Local data and artifacts (context/)
 context/
+
+# Experimental 0.5B copy (local only)
+model0.5b/
+model1.1b/
+
+# Distribution builds: keep the README/Modelfiles, ignore the heavy model files
+Dist/**/*.gguf

@@ -59,6 +59,7 @@ ARDEN_CONFIG = {
 FTYPE_MAP = {
     "f32": (gguf.GGMLQuantizationType.F32, np.float32),
     "f16": (gguf.GGMLQuantizationType.F16, np.float16),
+    "q8_0": (gguf.GGMLQuantizationType.Q8_0, np.float32),
 }
 
 
@@ -182,6 +183,10 @@ def add_tensor(writer: gguf.GGUFWriter, name: str, tensor: np.ndarray,
     if force_f32:
         arr = tensor.astype(np.float32)
         writer.add_tensor(name, arr, raw_dtype=gguf.GGMLQuantizationType.F32)
+    elif gguf_dtype == gguf.GGMLQuantizationType.Q8_0:
+        # Q8_0 blocks of 32 values: the row length (896 / 3584) is a multiple of 32
+        arr = gguf.quants.quantize(tensor.astype(np.float32), gguf_dtype)
+        writer.add_tensor(name, arr, raw_dtype=gguf_dtype)
     else:
         arr = tensor.astype(np_dtype)
         writer.add_tensor(name, arr, raw_dtype=gguf_dtype)
@@ -254,7 +259,7 @@ def convert(args: argparse.Namespace) -> None:
     writer.add_unk_token_id(tok_meta["unk_id"])
 
     # BPE merges (required by the llama.cpp gpt2 tokenizer)
-    tok_json = json.loads(Path(args.tokenizer).read_text())
+    tok_json = json.loads(Path(args.tokenizer).read_text(encoding="utf-8"))
     merges_raw = tok_json.get("model", {}).get("merges", [])
     merges = []
     for m in merges_raw:
@@ -331,7 +336,7 @@ def main():
     parser.add_argument("--tokenizer", required=True, help="Path to tokenizer.json")
     parser.add_argument("--tokenizer-meta", default=None, help="Path to tokenizer_meta.json (optional; if missing, the ids are read from tokenizer.json)")
     parser.add_argument("--outfile", required=True, help="Output .gguf path")
-    parser.add_argument("--ftype", choices=["f32", "f16"], default="f16",
+    parser.add_argument("--ftype", choices=["f32", "f16", "q8_0"], default="f16",
                          help="Output precision (f16 recommended; quantize afterwards with llama-quantize)")
     args = parser.parse_args()
 
