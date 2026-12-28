@@ -36,10 +36,13 @@ Final validation loss: **2.4638** (perplexity 11.7) at step 22,875.
 
 ## Roadmap
 
+**Versioning:** the number is the model generation and the size is the variant. **ARDEN 1.0 exists only as the 0.3B model.** The larger models (0.5B, 1.1B and 3B) belong to **ARDEN 2.0**.
+
 1. **ARDEN 1.0 [0.3B]** — pretraining, GGUF export and publication. *(done; per-language evaluation pending)*
-2. **ARDEN 1.0 chat** — identity and conversational fine-tuning of the 0.3B base.
-3. **ARDEN ~0.5B** — a larger model reusing the same code, tokenizer and corpus pipeline. *(planned)*
-4. **ARDEN ~1.1B** — *(planned, needs more compute)*
+2. **ARDEN 1.0 [0.3B] chat** — identity and conversational fine-tuning of the 0.3B base. *(planned)*
+3. **ARDEN 2.0 [0.5B]** — longer context. *(planned)*
+4. **ARDEN 2.0 [1.1B]** — *(planned, needs more compute)*
+5. **ARDEN 2.0 [3B]** — *(planned, needs more compute)*
 
 ## Model: ARDEN 1.0 [0.3B]
 
@@ -174,9 +177,10 @@ For commercial licensing: **legal@nexbridgesolutions.com**
 - [x] GGUF conversion and Ollama smoke test
 - [ ] llama.cpp validation
 - [x] Public release of weights
-- [ ] Chat fine-tuning
-- [ ] ARDEN ~0.5B
-- [ ] ARDEN ~1.1B
+- [ ] ARDEN 1.0 [0.3B] chat fine-tuning
+- [ ] ARDEN 2.0 [0.5B]
+- [ ] ARDEN 2.0 [1.1B]
+- [ ] ARDEN 2.0 [3B]
 
 ## Frequently asked questions
 
